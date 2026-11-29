@@ -128,6 +128,7 @@ class TunnelListFragment : BaseFragment() {
             }
             executePendingBindings()
             snackbarUpdateShower.attach(mainContainer, createFab)
+            setupNexusPlans(root, this@TunnelListFragment)
         }
         backPressedCallback = requireActivity().onBackPressedDispatcher.addCallback(this) { actionMode?.finish() }
         backPressedCallback?.isEnabled = false
