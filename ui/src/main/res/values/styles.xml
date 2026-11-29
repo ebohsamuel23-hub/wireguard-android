@@ -5,15 +5,23 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
     <style name="WireGuardTheme.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:background">?attr/colorSurface</item>
+        <item name="android:background">@drawable/nexus_toolbar_bg</item>
+        <item name="android:theme">@style/ThemeOverlay.Material3.Dark.ActionBar</item>
+    </style>
+
+    <style name="NexusActionBar" parent="Widget.Material3.ActionBar.Solid">
+        <item name="background">@drawable/nexus_toolbar_bg</item>
+        <item name="android:background">@drawable/nexus_toolbar_bg</item>
+        <item name="android:theme">@style/ThemeOverlay.Material3.Dark.ActionBar</item>
     </style>
 
     <style name="AppThemeBase" parent="WireGuardTheme">
         <item name="materialCardViewStyle">@style/WireGuardTheme.MaterialCardView</item>
         <item name="toolbarStyle">@style/WireGuardTheme.Toolbar</item>
+        <item name="actionBarStyle">@style/NexusActionBar</item>
         <item name="bottomSheetDialogTheme">@style/WireGuardTheme.BottomSheetDialog</item>
-        <item name="android:statusBarColor">?android:colorBackground</item>
-        <item name="android:windowLightStatusBar">@bool/light_status_bar</item>
+        <item name="android:statusBarColor">#3FA9F5</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <!-- Various additional API-specific features in values-v*/styles.xml -->
