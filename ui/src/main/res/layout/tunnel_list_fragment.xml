@@ -92,309 +92,170 @@
                     android:textSize="24sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <CheckBox
+                    android:id="@+id/sec24"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="8dp"
-                    android:text="Jour"
+                    android:button="@null"
+                    android:drawableEnd="@drawable/nexus_arrow"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    android:text="24 heures"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
-                    style="@style/NexusRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="50F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="100 Mo · 24 heures" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
-                </LinearLayout>
-
-                <LinearLayout
-                    style="@style/NexusRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="100F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="200 Mo · 24 heures" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
-                </LinearLayout>
-
-                <LinearLayout
-                    style="@style/NexusRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="150F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="300 Mo · 3 jours" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
-                </LinearLayout>
-
-                <LinearLayout
-                    style="@style/NexusRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="200F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="400 Mo · 3 jours" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
-                </LinearLayout>
-
-                <LinearLayout
-                    style="@style/NexusRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="250F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="500 Mo · 3 jours" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
-                </LinearLayout>
-
-                <LinearLayout
-                    style="@style/NexusRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="350F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="1 Go · 30 jours" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
-                </LinearLayout>
-
-                <LinearLayout
-                    style="@style/NexusRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="700F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="2 Go · 30 jours" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
-                </LinearLayout>
-
-                <LinearLayout
-                    style="@style/NexusRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="1050F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="3 Go · 30 jours" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
-                </LinearLayout>
-
-                <LinearLayout
-                    style="@style/NexusRow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="1400F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="4 Go · 30 jours" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="8dp"
+                    android:orientation="vertical"
+                    android:visibility="@{sec24.checked ? android.view.View.VISIBLE : android.view.View.GONE}">
+
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="50F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="100 Mo · 24 heures" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="100F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="200 Mo · 24 heures" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/sec3"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:button="@null"
+                    android:drawableEnd="@drawable/nexus_arrow"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    android:text="3 jours"
+                    android:textColor="#8E5CF7"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="@{sec3.checked ? android.view.View.VISIBLE : android.view.View.GONE}">
+
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="150F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="300 Mo · 3 jours" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="200F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="400 Mo · 3 jours" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="250F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="500 Mo · 3 jours" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/sec30"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:button="@null"
+                    android:drawableEnd="@drawable/nexus_arrow"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    android:text="30 jours"
+                    android:textColor="#8E5CF7"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="@{sec30.checked ? android.view.View.VISIBLE : android.view.View.GONE}">
+
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="350F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="1 Go · 30 jours" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="700F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="2 Go · 30 jours" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="1050F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3 Go · 30 jours" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="1400F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="4 Go · 30 jours" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/secUnl"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:button="@null"
+                    android:drawableEnd="@drawable/nexus_arrow"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
                     android:text="Illimité"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
-                    style="@style/NexusRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="@{secUnl.checked ? android.view.View.VISIBLE : android.view.View.GONE}">
 
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="2250F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Illimité · 30 jours" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="2250F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Illimité · 30 jours" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <CheckBox
+                    android:id="@+id/secNight"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginBottom="8dp"
+                    android:button="@null"
+                    android:drawableEnd="@drawable/nexus_arrow"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
                     android:text="Nuit (00h à 6h)"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
-                    style="@style/NexusRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="@{secNight.checked ? android.view.View.VISIBLE : android.view.View.GONE}">
 
-                    <TextView
-                        style="@style/NexusPrice"
-                        android:layout_width="70dp"
-                        android:layout_height="wrap_content"
-                        android:text="250F" />
-
-                    <TextView
-                        style="@style/NexusInfo"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="3 Go · 30 jours" />
-
-                    <TextView
-                        style="@style/NexusButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Activer" />
+                    <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="250F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3 Go · 30 jours" />
+                        <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
