@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Activer le forfait"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/nexus_pay_plan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:textColor="#3FA9F5"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Moyen de paiement"
+            android:textColor="#8E5CF7"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/nexus_pay_methods"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp">
+
+            <RadioButton
+                android:id="@+id/nexus_pay_mtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:checked="true"
+                android:text="MTN MoMo" />
+
+            <RadioButton
+                android:id="@+id/nexus_pay_orange"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Orange Money" />
+
+            <RadioButton
+                android:id="@+id/nexus_pay_paypal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="PayPal" />
+
+            <RadioButton
+                android:id="@+id/nexus_pay_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Carte bancaire" />
+        </RadioGroup>
+
+        <EditText
+            android:id="@+id/nexus_pay_receiver"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Numéro qui reçoit le forfait"
+            android:inputType="phone" />
+
+        <EditText
+            android:id="@+id/nexus_pay_payer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Numéro qui paie"
+            android:inputType="phone" />
+
+        <TextView
+            android:id="@+id/nexus_pay_button"
+            style="@style/NexusButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Payer"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Tu confirmeras le paiement sur ton téléphone avec ton code PIN. Ne le tape jamais dans cette application."
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
