@@ -57,16 +57,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="24dp">
+                android:padding="16dp">
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/logo_placeholder"
-                    android:layout_width="100dp"
-                    android:layout_height="100dp"
+                    android:layout_width="140dp"
+                    android:layout_height="140dp"
                     android:layout_gravity="center"
-                    android:layout_marginBottom="12dp"
-                    android:alpha="1"
-                    android:src="@mipmap/ic_launcher" />
+                    android:layout_marginBottom="4dp"
+                    android:src="@drawable/ic_launcher_foreground" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -97,47 +96,306 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    android:layout_marginBottom="8dp"
                     android:text="Jour"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <LinearLayout
+                    style="@style/NexusRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:lineSpacingExtra="6dp"
-                    android:text="50F · 100 Mo · 24 heures&#10;100F · 200 Mo · 24 heures&#10;150F · 300 Mo · 3 jours&#10;200F · 400 Mo · 3 jours&#10;250F · 500 Mo · 3 jours&#10;350F · 1 Go · 30 jours&#10;700F · 2 Go · 30 jours&#10;1050F · 3 Go · 30 jours&#10;1400F · 4 Go · 30 jours"
-                    android:textSize="16sp" />
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="50F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="100 Mo · 24 heures" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/NexusRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="100F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="200 Mo · 24 heures" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/NexusRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="150F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="300 Mo · 3 jours" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/NexusRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="200F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="400 Mo · 3 jours" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/NexusRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="250F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="500 Mo · 3 jours" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/NexusRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="350F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="1 Go · 30 jours" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/NexusRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="700F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="2 Go · 30 jours" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/NexusRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="1050F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="3 Go · 30 jours" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/NexusRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="1400F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="4 Go · 30 jours" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="8dp"
                     android:text="Illimité"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <LinearLayout
+                    style="@style/NexusRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="2250F · Illimité · 30 jours"
-                    android:textSize="16sp" />
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="2250F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Illimité · 30 jours" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="8dp"
                     android:text="Nuit (00h à 6h)"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <TextView
+                <LinearLayout
+                    style="@style/NexusRow"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="250F · 3 Go · 30 jours"
-                    android:textSize="16sp" />
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/NexusPrice"
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="250F" />
+
+                    <TextView
+                        style="@style/NexusInfo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="3 Go · 30 jours" />
+
+                    <TextView
+                        style="@style/NexusButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Activer" />
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
 
