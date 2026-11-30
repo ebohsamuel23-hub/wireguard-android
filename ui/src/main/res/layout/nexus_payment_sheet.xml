@@ -51,18 +51,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Orange Money" />
-
-            <RadioButton
-                android:id="@+id/nexus_pay_paypal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="PayPal" />
-
-            <RadioButton
-                android:id="@+id/nexus_pay_card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Carte bancaire" />
         </RadioGroup>
 
         <EditText
