@@ -227,8 +227,8 @@
                     android:visibility="@{secUnl.checked ? android.view.View.VISIBLE : android.view.View.GONE}">
 
                     <LinearLayout style="@style/NexusRow" android:layout_width="match_parent" android:layout_height="wrap_content">
-                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="2250F" />
-                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Illimité · 30 jours" />
+                        <TextView style="@style/NexusPrice" android:layout_width="70dp" android:layout_height="wrap_content" android:text="2500F" />
+                        <TextView style="@style/NexusInfo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Illimité · 30 jours 50 Go max" />
                         <TextView style="@style/NexusButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Activer" />
                     </LinearLayout>
                 </LinearLayout>
