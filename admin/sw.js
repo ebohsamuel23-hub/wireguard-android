@@ -4,7 +4,8 @@ const CACHE_NAME = "nexus-admin-v1";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./icon.svg"
 ];
 
 self.addEventListener("install", event => {
