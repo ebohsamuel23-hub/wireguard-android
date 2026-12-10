@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d1b">
+<title>NEXUS ADMIN</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#080d1b;
+  --panel:#111a2d;
+  --line:#263650;
+  --text:#edf3ff;
+  --muted:#9aabc5;
+  --blue:#3985ff;
+  --green:#20c997;
+  --red:#ff5b69;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:20px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo { font-size:21px;font-weight:bold;letter-spacing:2px; }
+.logo span { color:var(--blue); }
+main { max-width:1050px;margin:auto;padding:20px; }
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:18px;
+}
+h2 { font-size:17px;margin:0 0 15px; }
+input,select,button {
+  width:100%;
+  padding:13px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:#0b1324;
+  color:var(--text);
+  margin:6px 0 12px;
+}
+button {
+  background:var(--blue);
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.secondary { background:#263650; }
+button.danger { background:#9e3444; }
+button:disabled { opacity:.5; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;
+}
+.stat {
+  background:#0b1324;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:15px;
+}
+.stat small { color:var(--muted); }
+.stat strong {
+  display:block;
+  font-size:25px;
+  margin-top:9px;
+}
+.muted { color:var(--muted);font-size:13px; }
+.hidden { display:none; }
+.user {
+  border-top:1px solid var(--line);
+  padding:14px 0;
+}
+.user strong { display:block;margin-bottom:5px; }
+.status { color:var(--green); }
+.status.off { color:var(--red); }
+#message { white-space:pre-wrap;color:#ffd479; }
+footer {
+  color:var(--muted);
+  text-align:center;
+  padding:25px;
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">NEXUS <span>ADMIN</span></div>
+  <div id="connection" class="muted">Non connecté</div>
+</header>
+
+<main>
+
+<section class="panel" id="login">
+  <h2>Connexion administrateur</h2>
+  <label for="api">Adresse du backend</label>
+  <input id="api" type="url"
+    placeholder="https://votre-serveur.example.com">
+  <label for="token">Jeton administrateur</label>
+  <input id="token" type="password"
+    placeholder="Votre jeton secret">
+  <button id="connect">Se connecter</button>
+  <p class="muted">
+    Le backend doit être déployé et configuré avant la connexion.
+  </p>
+</section>
+
+<section id="dashboard" class="hidden">
+
+  <div class="panel">
+    <h2>Vue générale</h2>
+    <div class="grid">
+      <div class="stat">
+        <small>Utilisateurs</small>
+        <strong id="total">0</strong>
+      </div>
+      <div class="stat">
+        <small>Actifs</small>
+        <strong id="active">0</strong>
+      </div>
+      <div class="stat">
+        <small>Inactifs</small>
+        <strong id="inactive">0</strong>
+      </div>
+      <div class="stat">
+        <small>Revenus (FCFA)</small>
+        <strong id="revenue">0</strong>
+      </div>
+    </div>
+    <button class="secondary" id="refresh">Actualiser</button>
+  </div>
+
+  <div class="panel">
+    <h2>Créer un utilisateur</h2>
+    <label for="username">Nom d'utilisateur</label>
+    <input id="username" minlength="3" maxlength="50"
+      placeholder="Exemple : client001">
+
+    <label for="plan">Forfait</label>
+    <select id="plan">
+      <option value="24h_50">24h - 50 FCFA</option>
+      <option value="24h_100">24h - 100 FCFA</option>
+      <option value="3j_150">3 jours - 150 FCFA</option>
+      <option value="3j_200">3 jours - 200 FCFA</option>
+      <option value="3j_250">3 jours - 250 FCFA</option>
+      <option value="30j_350">30 jours - 350 FCFA</option>
+      <option value="30j_700">30 jours - 700 FCFA</option>
+      <option value="30j_1050">30 jours - 1050 FCFA</option>
+      <option value="30j_1400">30 jours - 1400 FCFA</option>
+      <option value="illimite">Illimité - 2500 FCFA</option>
+      <option value="nuit_250">Nuit - 250 FCFA</option>
+    </select>
+
+    <label for="duration">Durée en heures (hors forfait nuit)</label>
+    <input id="duration" type="number" min="1" max="720" value="24">
+
+    <button id="create">Créer l'utilisateur</button>
+  </div>
+
+  <div class="panel">
+    <h2>Gestion des utilisateurs</h2>
+    <div id="users" class="muted">Chargement...</div>
+  </div>
+
+  <div class="panel">
+    <h2>Maintenance</h2>
+    <button class="secondary" id="expire">
+      Vérifier les forfaits expirés
+    </button>
+    <button class="danger" id="logout">Déconnexion</button>
+  </div>
+</section>
+
+<p id="message"></p>
+</main>
+
+<footer>NEXUS ADMIN · Interface de gestion</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let API = "";
+let TOKEN = "";
+
+function message(text) {
+  $("message").textContent = text;
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(API + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + TOKEN,
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Erreur serveur : " + response.status);
+  }
+
+  return data;
+}
+
+async function connect() {
+  API = $("api").value.trim().replace(/\/+$/, "");
+  TOKEN = $("token").value.trim();
+
+  if (!API || !TOKEN) {
+    message("Adresse du serveur et jeton obligatoires.");
+    return;
+  }
+
+  try {
+    const result = await fetch(API + "/health");
+    if (!result.ok) throw new Error("Backend indisponible.");
+
+    await loadDashboard();
+
+    $("login").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    $("connection").textContent = "Connecté";
+    message("Connexion réussie.");
+  } catch (error) {
+    message("Connexion impossible : " + error.message);
+  }
+}
+
+async function loadDashboard() {
+  const stats = await request("/admin/dashboard");
+
+  $("total").textContent = stats.total_users ?? 0;
+  $("active").textContent = stats.active_users ?? 0;
+  $("inactive").textContent = stats.inactive_users ?? 0;
+  $("revenue").textContent = Number(
+    stats.total_revenue ?? 0
+  ).toLocaleString("fr-FR");
+
+  const users = await request("/admin/users");
+  renderUsers(users);
+}
+
+function renderUsers(users) {
+  const container = $("users");
+  container.replaceChildren();
+
+  if (!users.length) {
+    container.textContent = "Aucun utilisateur enregistré.";
+    return;
+  }
+
+  users.forEach(user => {
+    const item = document.createElement("div");
+    item.className = "user";
+
+    const name = document.createElement("strong");
+    name.textContent = user.username;
+
+    const details = document.createElement("div");
+    details.className = "muted";
+    details.textContent =
+      "ID : " + user.id +
+      " · Forfait : " + user.plan_id +
+      " · Expiration : " + user.expires_at;
+
+    const status = document.createElement("div");
+    status.className = user.active ? "status" : "status off";
+    status.textContent = user.active ? "Actif" : "Inactif";
+
+    const button = document.createElement("button");
+    button.className = user.active ? "danger" : "secondary";
+    button.textContent = user.active ? "Désactiver" : "Activer";
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        await request(
+          "/admin/users/" + user.id + "/status",
+          {
+            method: "PATCH",
+            body: JSON.stringify({
+              active: !Boolean(user.active)
+            })
+          }
+        );
+        await loadDashboard();
+        message("Statut mis à jour.");
+      } catch (error) {
+        message(error.message);
+        button.disabled = false;
+      }
+    });
+
+    item.append(name, details, status, button);
+    container.appendChild(item);
+  });
+}
+
+async function createUser() {
+  const username = $("username").value.trim();
+  const plan_id = $("plan").value;
+  const duration_hours = Number($("duration").value);
+
+  if (username.length < 3) {
+    message("Nom d'utilisateur trop court.");
+    return;
+  }
+
+  try {
+    const result = await request("/admin/users", {
+      method: "POST",
+      body: JSON.stringify({
+        username,
+        plan_id,
+        duration_hours
+      })
+    });
+
+    $("username").value = "";
+    message("Utilisateur créé. ID : " + result.id);
+    await loadDashboard();
+  } catch (error) {
+    message(error.message);
+  }
+}
+
+async function expirePlans() {
+  try {
+    const result = await request(
+      "/admin/maintenance/expire",
+      { method: "POST" }
+    );
+
+    message(
+      "Vérification terminée : " +
+      (result.result?.expired_users ?? 0) +
+      " forfait(s) expiré(s)."
+    );
+
+    await loadDashboard();
+  } catch (error) {
+    message(error.message);
+  }
+}
+
+function logout() {
+  API = "";
+  TOKEN = "";
+  $("token").value = "";
+  $("dashboard").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("connection").textContent = "Non connecté";
+  message("Déconnecté.");
+}
+
+$("connect").addEventListener("click", connect);
+$("refresh").addEventListener("click", () => {
+  loadDashboard().catch(error => message(error.message));
+});
+$("create").addEventListener("click", createUser);
+$("expire").addEventListener("click", expirePlans);
+$("logout").addEventListener("click", logout);
+</script>
+</body>
+</html>
