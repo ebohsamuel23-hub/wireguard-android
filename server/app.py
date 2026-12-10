@@ -174,3 +174,81 @@ def admin_expire_plans(admin=Depends(require_admin)):
             status_code=500,
             detail="Erreur pendant la vérification des forfaits",
         ) from exc
+
+from payments import (
+    create_payment_request,
+    get_payment_status,
+    PaymentError,
+)
+from database import get_payments
+
+
+class PaymentCreate(BaseModel):
+    user_id: int = Field(gt=0)
+    amount: int = Field(gt=0)
+    provider: str
+    phone_number: str = Field(min_length=6, max_length=20)
+    plan_code: str = Field(min_length=1, max_length=50)
+
+
+@app.get("/admin/payments")
+def admin_payments(admin=Depends(require_admin)):
+    try:
+        return get_payments()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Impossible de charger les paiements",
+        ) from exc
+
+
+@app.post("/admin/payments", status_code=status.HTTP_201_CREATED)
+def admin_create_payment(
+    data: PaymentCreate,
+    admin=Depends(require_admin),
+):
+    try:
+        return create_payment_request(
+            user_id=data.user_id,
+            amount=data.amount,
+            provider=data.provider,
+            phone_number=data.phone_number,
+            plan_code=data.plan_code,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
+    except PaymentError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Impossible de créer le paiement",
+        ) from exc
+
+
+@app.get("/admin/payments/{reference}")
+def admin_payment_status(
+    reference: str,
+    admin=Depends(require_admin),
+):
+    try:
+        result = get_payment_status(reference)
+        if result.get("status") == "not_found":
+            raise HTTPException(
+                status_code=404,
+                detail="Paiement introuvable",
+            )
+        return result
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Impossible de consulter le paiement",
+        ) from exc
