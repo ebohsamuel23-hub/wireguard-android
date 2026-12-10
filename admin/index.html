@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d1b">
+  <link rel="manifest" href="./manifest.webmanifest">
 <title>NEXUS ADMIN</title>
 <style>
 :root {
@@ -378,5 +379,14 @@ $("create").addEventListener("click", createUser);
 $("expire").addEventListener("click", expirePlans);
 $("logout").addEventListener("click", logout);
 </script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("NEXUS : application prête"))
+      .catch(error => console.error("NEXUS SW :", error));
+  });
+}
+  </script>
 </body>
 </html>
