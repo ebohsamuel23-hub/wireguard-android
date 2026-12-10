@@ -23,7 +23,7 @@ def get_connection():
 
 
 def init_db():
-    """Créer les tables si elles n'existent pas."""
+    """Créer les tables et mettre à jour les anciennes structures."""
 
     with get_connection() as db:
         db.execute("""
@@ -48,9 +48,31 @@ def init_db():
                 transaction_id TEXT UNIQUE,
                 status TEXT NOT NULL DEFAULT 'pending',
                 created_at TEXT NOT NULL,
+                phone_number TEXT,
+                plan_code TEXT,
                 FOREIGN KEY(user_id) REFERENCES users(id)
             )
         """)
+
+        # Migration des anciennes bases de données.
+        columns = {
+            row["name"]
+            for row in db.execute(
+                "PRAGMA table_info(payments)"
+            ).fetchall()
+        }
+
+        if "phone_number" not in columns:
+            db.execute("""
+                ALTER TABLE payments
+                ADD COLUMN phone_number TEXT
+            """)
+
+        if "plan_code" not in columns:
+            db.execute("""
+                ALTER TABLE payments
+                ADD COLUMN plan_code TEXT
+            """)
 
         db.execute("""
             CREATE INDEX IF NOT EXISTS idx_users_active
@@ -60,6 +82,16 @@ def init_db():
         db.execute("""
             CREATE INDEX IF NOT EXISTS idx_users_expiry
             ON users(expires_at)
+        """)
+
+        db.execute("""
+            CREATE INDEX IF NOT EXISTS idx_payments_user
+            ON payments(user_id)
+        """)
+
+        db.execute("""
+            CREATE INDEX IF NOT EXISTS idx_payments_status
+            ON payments(status)
         """)
 
         db.commit()
@@ -77,17 +109,13 @@ def create_user(username, plan_id, duration_hours=24):
         raise ValueError("Forfait inconnu")
 
     plan = PLANS[plan_id]
-
     now = datetime.now(timezone.utc)
 
-    # Le forfait nuit conserve sa fenêtre horaire
-    # spécifique dans quota.py.
     if plan.nuit:
         from quota import TZ, fenetre_nuit
 
         local_now = now.astimezone(TZ)
         debut, fin = fenetre_nuit(local_now)
-
         expires_at = fin.astimezone(timezone.utc)
     else:
         if duration_hours < 1 or duration_hours > 720:
@@ -233,15 +261,25 @@ def record_payment(
     amount,
     provider,
     transaction_id=None,
-    payment_status="pending"
+    payment_status="pending",
+    phone_number=None,
+    plan_code=None
 ):
-    """Enregistrer un paiement."""
+    """Enregistrer un paiement avec ses informations."""
 
     if amount <= 0:
         raise ValueError("Montant invalide")
 
     if payment_status not in ("pending", "paid", "failed"):
         raise ValueError("Statut de paiement invalide")
+
+    if provider not in ("mtn_momo", "orange_money"):
+        raise ValueError("Fournisseur de paiement invalide")
+
+    if not phone_number or not plan_code:
+        raise ValueError(
+            "Téléphone et code du forfait obligatoires"
+        )
 
     now = datetime.now(timezone.utc).isoformat()
 
@@ -261,16 +299,20 @@ def record_payment(
                 provider,
                 transaction_id,
                 status,
-                created_at
+                created_at,
+                phone_number,
+                plan_code
             )
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             user_id,
             amount,
             provider,
             transaction_id,
             payment_status,
-            now
+            now,
+            phone_number,
+            plan_code
         ))
 
         db.commit()
@@ -280,7 +322,11 @@ def record_payment(
             "user_id": user_id,
             "amount": amount,
             "provider": provider,
-            "status": payment_status
+            "transaction_id": transaction_id,
+            "status": payment_status,
+            "phone_number": phone_number,
+            "plan_code": plan_code,
+            "created_at": now
         }
 
 
