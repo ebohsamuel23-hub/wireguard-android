@@ -5,6 +5,8 @@ import secrets
 from datetime import datetime, timezone
 from enum import Enum
 
+from database import record_payment, get_connection
+
 logger = logging.getLogger("nexus.payments")
 
 
@@ -25,7 +27,6 @@ class PaymentError(Exception):
 
 
 def generate_payment_reference():
-    """Génère une référence unique de paiement."""
     return "NEXUS-" + secrets.token_hex(8).upper()
 
 
@@ -36,19 +37,28 @@ def create_payment_request(
     phone_number: str,
     plan_code: str
 ):
-    """Prépare une demande de paiement en attente."""
-
     if not user_id or amount <= 0:
         raise ValueError("Utilisateur ou montant invalide.")
 
     if provider not in [p.value for p in PaymentProvider]:
-        raise ValueError("Fournisseur de paiement non supporté.")
+        raise ValueError("Fournisseur non supporté.")
 
     if not phone_number or not plan_code:
         raise ValueError("Téléphone et forfait obligatoires.")
 
+    reference = generate_payment_reference()
+
+    payment = record_payment(
+        user_id=user_id,
+        amount=amount,
+        provider=provider,
+        transaction_id=reference,
+        payment_status=PaymentStatus.PENDING.value
+    )
+
     return {
-        "reference": generate_payment_reference(),
+        "reference": reference,
+        "payment_id": payment["payment_id"],
         "user_id": user_id,
         "amount": amount,
         "currency": "XAF",
@@ -60,19 +70,7 @@ def create_payment_request(
     }
 
 
-def verify_provider_callback(
-    provider: str,
-    payload: dict,
-    signature: str
-):
-    """
-    Vérification à compléter avec la documentation officielle
-    et la signature cryptographique du fournisseur.
-
-    Refuse toute confirmation tant que l'intégration réelle
-    n'est pas configurée.
-    """
-
+def verify_provider_callback(provider, payload, signature):
     if not isinstance(payload, dict):
         raise PaymentError("Notification invalide.")
 
@@ -81,51 +79,46 @@ def verify_provider_callback(
 
     if provider == PaymentProvider.MTN_MOMO.value:
         secret = os.getenv("MTN_MOMO_CALLBACK_SECRET")
-
     elif provider == PaymentProvider.ORANGE_MONEY.value:
         secret = os.getenv("ORANGE_MONEY_CALLBACK_SECRET")
-
     else:
         raise PaymentError("Fournisseur inconnu.")
 
     if not secret:
-        raise PaymentError(
-            "Intégration officielle du fournisseur non configurée."
-        )
+        raise PaymentError("Intégration officielle non configurée.")
 
-    # La vérification cryptographique dépend du protocole officiel.
-    # Ne jamais accepter un paiement sur la seule présence d'une signature.
     raise PaymentError(
         "Vérification cryptographique officielle à intégrer."
     )
 
 
 def confirm_payment(reference: str, verified: bool):
-    """
-    Cette fonction ne confirme rien sans vérification externe.
-    La mise à jour définitive devra être effectuée en base de données.
-    """
-
     if not reference:
-        raise ValueError("Référence de paiement obligatoire.")
+        raise ValueError("Référence obligatoire.")
 
     if verified is not True:
         raise PaymentError("Paiement non vérifié.")
 
     raise PaymentError(
-        "Confirmation impossible : vérification et transaction "
-        "en base de données non encore intégrées."
+        "Confirmation refusée : validation officielle du fournisseur "
+        "encore nécessaire."
     )
 
 
 def get_payment_status(reference: str):
-    """La lecture du statut sera reliée à la base de données."""
-
     if not reference:
         raise ValueError("Référence obligatoire.")
 
-    return {
-        "reference": reference,
-        "status": PaymentStatus.PENDING.value,
-        "message": "Recherche en base de données à intégrer."
-    }
+    with get_connection() as db:
+        row = db.execute(
+            "SELECT * FROM payments WHERE transaction_id = ?",
+            (reference,)
+        ).fetchone()
+
+    if not row:
+        return {
+            "reference": reference,
+            "status": "not_found"
+        }
+
+    return dict(row)
