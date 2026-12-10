@@ -6,7 +6,6 @@ Point d'entrée principal du serveur.
 
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from typing import Optional
 
 from fastapi import FastAPI, Depends, HTTPException, status
 from pydantic import BaseModel, Field
@@ -18,22 +17,35 @@ from database import (
     create_user,
     update_user_status,
 )
+
 from auth import require_admin
-from scheduler import expire_due_plans
+
+from scheduler import (
+    expire_due_plans,
+    start_scheduler,
+    stop_scheduler,
+)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initialisation du backend."""
+    """Initialisation et arrêt du backend."""
+
     init_db()
     expire_due_plans()
-    yield
+
+    await start_scheduler()
+
+    try:
+        yield
+    finally:
+        await stop_scheduler()
 
 
 app = FastAPI(
     title="NEXUS VPN API",
     description="Backend de gestion des abonnements NEXUS VPN",
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 
@@ -53,7 +65,7 @@ def root():
     return {
         "service": "NEXUS VPN",
         "status": "online",
-        "version": "0.1.0",
+        "version": "0.2.0",
     }
 
 
@@ -152,6 +164,7 @@ def admin_update_user_status(
 def admin_expire_plans(admin=Depends(require_admin)):
     try:
         result = expire_due_plans()
+
         return {
             "success": True,
             "result": result,
