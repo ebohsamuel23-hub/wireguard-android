@@ -16,3 +16,24 @@ build/
 *.jks
 gradlew.bat
 maint/
+
+ 
+# NEXUS BACKEND - Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
