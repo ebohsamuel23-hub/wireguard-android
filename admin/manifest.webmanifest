@@ -1,0 +1,16 @@
+
+{
+  "name": "NEXUS ADMIN",
+  "short_name": "NEXUS",
+  "description": "Interface officielle de gestion NEXUS VPN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080d1b",
+  "theme_color": "#080d1b",
+  "categories": [
+    "business",
+    "utilities"
+  ]
+}
