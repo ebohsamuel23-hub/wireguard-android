@@ -1,7 +1,7 @@
 
 """
 NEXUS VPN - Backend API
-Point d'entrée principal du serveur.
+Point d'entrée principaldu serveur.
 """
 
 from contextlib import asynccontextmanager
@@ -16,16 +16,15 @@ from database import (
     get_users,
     create_user,
     update_user_status,
+    expire_due_plans,
 )
 
 from auth import require_admin
 
 from scheduler import (
-    expire_due_plans,
     start_scheduler,
     stop_scheduler,
 )
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
