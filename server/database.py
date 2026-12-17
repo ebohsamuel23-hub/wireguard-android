@@ -22,15 +22,27 @@ def get_connection():
     return connection
 
 
-def init_db():
+def init_db():        user_columns = {
+            row["name"]
+            for row in db.execute(
+                "PRAGMA table_info(users)"
+            ).fetchall()
+        }
+
+        if "public_key" not in user_columns:
+            db.execute("""
+                ALTER TABLE users
+                ADD COLUMN public_key TEXT
+            """)
     """Créer les tables et mettre à jour les anciennes structures."""
 
     with get_connection() as db:
         db.execute("""
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT NOT NULL UNIQUE,
-                plan_id TEXT NOT NULL,
+              username TEXT NOT NULL UNIQUE,
+public_key TEXT UNIQUE,
+plan_id TEXT NOT NULL,  
                 active INTEGER NOT NULL DEFAULT 1,
                 created_at TEXT NOT NULL,
                 expires_at TEXT NOT NULL,
