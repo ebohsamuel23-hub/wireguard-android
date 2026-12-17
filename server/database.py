@@ -54,7 +54,6 @@ def init_db():
             )
         """)
 
-        # Migration des anciennes bases de données.
         columns = {
             row["name"]
             for row in db.execute(
@@ -97,8 +96,8 @@ def init_db():
         db.commit()
 
 
-def create_user(username, plan_id, duration_hours=24):
-    """Créer un utilisateur avec un forfait valide."""
+def create_user(username, plan_id, duration_hours=None):
+    """Créer un utilisateur avec la durée réelle de son forfait."""
 
     username = username.strip()
 
@@ -116,12 +115,14 @@ def create_user(username, plan_id, duration_hours=24):
 
         local_now = now.astimezone(TZ)
         debut, fin = fenetre_nuit(local_now)
-        expires_at = fin.astimezone(timezone.utc)
-    else:
-        if duration_hours < 1 or duration_hours > 720:
-            raise ValueError("Durée de forfait invalide")
 
-        expires_at = now + timedelta(hours=duration_hours)
+        expires_at = fin.astimezone(timezone.utc)
+
+    else:
+        if plan.duree is None:
+            raise ValueError("Durée du forfait non configurée")
+
+        expires_at = now + plan.duree
 
     with get_connection() as db:
         try:
@@ -152,13 +153,98 @@ def create_user(username, plan_id, duration_hours=24):
                 "plan_id": plan_id,
                 "active": True,
                 "expires_at": expires_at.isoformat(),
-                "quota_bytes": plan.quota
+                "quota_bytes": plan.quota,
+                "used_bytes": 0
             }
 
         except sqlite3.IntegrityError as exc:
             raise ValueError(
                 "Ce nom d'utilisateur existe déjà"
             ) from exc
+
+
+def record_usage(user_id, bytes_delta):
+    """
+    Enregistrer la consommation réelle du client.
+
+    bytes_delta = nouveaux octets reçus + envoyés
+    mesurés par WireGuard depuis la dernière lecture.
+    """
+
+    if not isinstance(bytes_delta, int) or bytes_delta < 0:
+        raise ValueError("Volume de données invalide")
+
+    now = datetime.now(timezone.utc).isoformat()
+
+    with get_connection() as db:
+
+        row = db.execute("""
+            SELECT active, used_bytes, quota_bytes, expires_at
+            FROM users
+            WHERE id = ?
+        """, (user_id,)).fetchone()
+
+        if not row:
+            raise ValueError("Utilisateur introuvable")
+
+        if not row["active"]:
+            return {
+                "user_id": user_id,
+                "active": False,
+                "used_bytes": row["used_bytes"],
+                "quota_bytes": row["quota_bytes"],
+                "remaining_bytes": max(
+                    0,
+                    row["quota_bytes"] - row["used_bytes"]
+                )
+            }
+
+        if datetime.fromisoformat(
+            row["expires_at"]
+        ) <= datetime.now(timezone.utc):
+
+            db.execute("""
+                UPDATE users
+                SET active = 0
+                WHERE id = ?
+            """, (user_id,))
+
+            db.commit()
+
+            return {
+                "user_id": user_id,
+                "active": False,
+                "reason": "duration_expired"
+            }
+
+        used = min(
+            row["used_bytes"] + bytes_delta,
+            row["quota_bytes"]
+        )
+
+        remaining = max(
+            0,
+            row["quota_bytes"] - used
+        )
+
+        active = 1 if remaining > 0 else 0
+
+        db.execute("""
+            UPDATE users
+            SET used_bytes = ?, active = ?
+            WHERE id = ?
+        """, (used, active, user_id))
+
+        db.commit()
+
+        return {
+            "user_id": user_id,
+            "active": bool(active),
+            "used_bytes": used,
+            "quota_bytes": row["quota_bytes"],
+            "remaining_bytes": remaining,
+            "quota_reached": remaining == 0
+        }
 
 
 def get_users():
@@ -188,7 +274,7 @@ def get_user(user_id):
 
 
 def update_user_status(user_id, active):
-    """Activer ou désactiver un utilisateur."""
+    """Modifier le statut d'un utilisateur."""
 
     with get_connection() as db:
         cursor = db.execute("""
@@ -203,7 +289,10 @@ def update_user_status(user_id, active):
 
 
 def expire_due_plans():
-    """Désactiver les forfaits arrivés à expiration."""
+    """
+    Désactiver les forfaits dont la durée
+    OU le quota de données est épuisé.
+    """
 
     now = datetime.now(timezone.utc).isoformat()
 
@@ -212,7 +301,10 @@ def expire_due_plans():
             UPDATE users
             SET active = 0
             WHERE active = 1
-            AND expires_at <= ?
+            AND (
+                expires_at <= ?
+                OR used_bytes >= quota_bytes
+            )
         """, (now,))
 
         db.commit()
@@ -226,6 +318,7 @@ def dashboard_stats():
     """Statistiques générales du tableau de bord."""
 
     with get_connection() as db:
+
         users = db.execute("""
             SELECT
                 COUNT(*) AS total_users,
@@ -265,7 +358,7 @@ def record_payment(
     phone_number=None,
     plan_code=None
 ):
-    """Enregistrer un paiement avec ses informations."""
+    """Enregistrer un paiement."""
 
     if amount <= 0:
         raise ValueError("Montant invalide")
@@ -284,6 +377,7 @@ def record_payment(
     now = datetime.now(timezone.utc).isoformat()
 
     with get_connection() as db:
+
         user = db.execute(
             "SELECT id FROM users WHERE id = ?",
             (user_id,)
