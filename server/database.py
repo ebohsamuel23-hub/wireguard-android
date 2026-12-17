@@ -6,7 +6,7 @@ Gestion de la base de données SQLite.
 
 import sqlite3
 from pathlib import Path
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 from quota import PLANS
 
@@ -22,7 +22,27 @@ def get_connection():
     return connection
 
 
-def init_db():        user_columns = {
+def init_db():
+    """Créer les tables et mettre à jour les anciennes structures."""
+
+    with get_connection() as db:
+
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE,
+                public_key TEXT UNIQUE,
+                plan_id TEXT NOT NULL,
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                quota_bytes INTEGER NOT NULL,
+                used_bytes INTEGER NOT NULL DEFAULT 0
+            )
+        """)
+
+        # Migration de la table users existante.
+        user_columns = {
             row["name"]
             for row in db.execute(
                 "PRAGMA table_info(users)"
@@ -34,22 +54,6 @@ def init_db():        user_columns = {
                 ALTER TABLE users
                 ADD COLUMN public_key TEXT
             """)
-    """Créer les tables et mettre à jour les anciennes structures."""
-
-    with get_connection() as db:
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-              username TEXT NOT NULL UNIQUE,
-public_key TEXT UNIQUE,
-plan_id TEXT NOT NULL,  
-                active INTEGER NOT NULL DEFAULT 1,
-                created_at TEXT NOT NULL,
-                expires_at TEXT NOT NULL,
-                quota_bytes INTEGER NOT NULL,
-                used_bytes INTEGER NOT NULL DEFAULT 0
-            )
-        """)
 
         db.execute("""
             CREATE TABLE IF NOT EXISTS payments (
@@ -66,20 +70,21 @@ plan_id TEXT NOT NULL,
             )
         """)
 
-        columns = {
+        # Migration de la table payments existante.
+        payment_columns = {
             row["name"]
             for row in db.execute(
                 "PRAGMA table_info(payments)"
             ).fetchall()
         }
 
-        if "phone_number" not in columns:
+        if "phone_number" not in payment_columns:
             db.execute("""
                 ALTER TABLE payments
                 ADD COLUMN phone_number TEXT
             """)
 
-        if "plan_code" not in columns:
+        if "plan_code" not in payment_columns:
             db.execute("""
                 ALTER TABLE payments
                 ADD COLUMN plan_code TEXT
@@ -186,8 +191,6 @@ def record_usage(user_id, bytes_delta):
     if not isinstance(bytes_delta, int) or bytes_delta < 0:
         raise ValueError("Volume de données invalide")
 
-    now = datetime.now(timezone.utc).isoformat()
-
     with get_connection() as db:
 
         row = db.execute("""
@@ -211,9 +214,12 @@ def record_usage(user_id, bytes_delta):
                 )
             }
 
-        if datetime.fromisoformat(
-            row["expires_at"]
-        ) <= datetime.now(timezone.utc):
+        expiration = datetime.fromisoformat(row["expires_at"])
+
+        if expiration.tzinfo is None:
+            expiration = expiration.replace(tzinfo=timezone.utc)
+
+        if expiration <= datetime.now(timezone.utc):
 
             db.execute("""
                 UPDATE users
@@ -289,11 +295,23 @@ def update_user_status(user_id, active):
     """Modifier le statut d'un utilisateur."""
 
     with get_connection() as db:
-        cursor = db.execute("""
-            UPDATE users
-            SET active = ?
-            WHERE id = ?
-        """, (1 if active else 0, user_id))
+        if active:
+            cursor = db.execute("""
+                UPDATE users
+                SET active = 1
+                WHERE id = ?
+                AND expires_at > ?
+                AND used_bytes < quota_bytes
+            """, (
+                user_id,
+                datetime.now(timezone.utc).isoformat()
+            ))
+        else:
+            cursor = db.execute("""
+                UPDATE users
+                SET active = 0
+                WHERE id = ?
+            """, (user_id,))
 
         db.commit()
 
