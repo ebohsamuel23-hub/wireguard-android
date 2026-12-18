@@ -9,8 +9,8 @@ import secrets
 from datetime import datetime, timezone
 from enum import Enum
 
-from database import record_payment, get_connection
-from quota import PLANS
+from .database import record_payment, get_connection
+from .quota import PLANS
 
 
 class PaymentStatus(str, Enum):
