@@ -1,95 +1,105 @@
-
-"""
-NEXUS VPN - Scheduler
-Gestion automatique de l'expiration des forfaits.
-"""
+"""NEXUS - surveillance WireGuard et expiration des forfaits."""
 
 import asyncio
 import logging
 
-from .database import expire_due_plans
-
+from .database import expire_due_plans, get_linked_users, record_peer_usage
+from .wireguard import get_peers, disable_peer, WireGuardError, WireGuardNotConfigured
 
 logger = logging.getLogger("nexus.scheduler")
-
-# Vérification toutes les 60 secondes.
-CHECK_INTERVAL = 60
-
+CHECK_INTERVAL = 15
 _scheduler_task = None
 _running = False
 
 
+def _disable_expired(public_keys):
+    """Retirer réellement les peers dont le forfait est terminé."""
+    removed = 0
+    for public_key in public_keys:
+        try:
+            disable_peer(public_key)
+            removed += 1
+        except (WireGuardError, WireGuardNotConfigured, ValueError):
+            logger.exception("Impossible de retirer un peer WireGuard expiré.")
+    return removed
+
+
 def run_expiration_check():
-    """Exécuter une vérification des forfaits expirés."""
-
+    """Synchroniser les compteurs WireGuard et couper les forfaits épuisés."""
+    result = {"expired_users": 0, "peers_disabled": 0, "usage_updates": 0,
+              "wireguard_available": False}
     try:
-        result = expire_due_plans()
-        expired = result.get("expired_users", 0)
-
-        if expired:
-            logger.info(
-                "%s forfait(s) expiré(s) désactivé(s).",
-                expired
-            )
-
+        expired = expire_due_plans()
+        result["expired_users"] = expired.get("expired_users", 0)
+        result["peers_disabled"] += _disable_expired(expired.get("public_keys", []))
+    except Exception:
+        logger.exception("Erreur pendant l'expiration des forfaits.")
+        result["database_error"] = True
         return result
 
+    try:
+        peers = {peer["public_key"]: peer for peer in get_peers()}
+        result["wireguard_available"] = True
+    except (WireGuardError, WireGuardNotConfigured):
+        logger.warning("Surveillance des quotas suspendue : WireGuard indisponible.", exc_info=True)
+        return result
     except Exception:
-        logger.exception(
-            "Erreur pendant la vérification des expirations."
-        )
-        return {"expired_users": 0, "error": True}
+        logger.exception("Lecture des compteurs WireGuard impossible.")
+        return result
+
+    for user in get_linked_users():
+        peer = peers.get(user["public_key"])
+        if peer is None:
+            # Ne pas désactiver un compte simplement parce que le peer est absent.
+            continue
+        try:
+            usage = record_peer_usage(
+                user["public_key"], peer["transfer_rx"], peer["transfer_tx"]
+            )
+            if usage.get("matched"):
+                result["usage_updates"] += 1
+            if usage.get("should_disable"):
+                try:
+                    disable_peer(user["public_key"])
+                    result["peers_disabled"] += 1
+                except (WireGuardError, WireGuardNotConfigured, ValueError):
+                    logger.exception("Quota atteint, mais retrait WireGuard impossible.")
+        except Exception:
+            logger.exception("Erreur de suivi du quota pour l'utilisateur %s.", user["id"])
+
+    if result["expired_users"] or result["peers_disabled"]:
+        logger.info("NEXUS : %s forfait(s) expiré(s), %s peer(s) retiré(s).",
+                    result["expired_users"], result["peers_disabled"])
+    return result
 
 
 async def scheduler_loop():
-    """Boucle automatique de vérification."""
-
     while _running:
         await asyncio.to_thread(run_expiration_check)
         await asyncio.sleep(CHECK_INTERVAL)
 
 
 async def start_scheduler():
-    """Démarrer le planificateur automatique."""
-
     global _scheduler_task, _running
-
     if _running:
         return
-
     _running = True
-
-    _scheduler_task = asyncio.create_task(
-        scheduler_loop()
-    )
-
-    logger.info("NEXUS Scheduler démarré.")
+    _scheduler_task = asyncio.create_task(scheduler_loop())
+    logger.info("NEXUS monitor démarré (intervalle : %ss).", CHECK_INTERVAL)
 
 
 async def stop_scheduler():
-    """Arrêter proprement le planificateur."""
-
     global _scheduler_task, _running
-
     _running = False
-
     if _scheduler_task is not None:
         _scheduler_task.cancel()
-
         try:
             await _scheduler_task
         except asyncio.CancelledError:
             pass
-
         _scheduler_task = None
-
-    logger.info("NEXUS Scheduler arrêté.")
+    logger.info("NEXUS monitor arrêté.")
 
 
 def scheduler_status():
-    """Retourner l'état du planificateur."""
-
-    return {
-        "running": _running,
-        "interval_seconds": CHECK_INTERVAL
-    }
+    return {"running": _running, "interval_seconds": CHECK_INTERVAL}
