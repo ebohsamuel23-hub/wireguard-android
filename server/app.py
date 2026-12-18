@@ -199,7 +199,12 @@ def admin_link_wireguard_peer(
                 status_code=404,
                 detail="Ce peer n'est pas présent sur l'interface WireGuard.",
             )
-        user = link_user_public_key(user_id, data.public_key)
+        user = link_user_public_key(
+            user_id,
+            data.public_key,
+            peer["transfer_rx"],
+            peer["transfer_tx"],
+        )
         return {
             "success": True,
             "user_id": user_id,
