@@ -111,7 +111,6 @@ def admin_create_user(
         return create_user(
             username=data.username,
             plan_id=data.plan_id,
-            duration_hours=data.duration_hours,
         )
     except ValueError as exc:
         raise HTTPException(
