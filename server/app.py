@@ -17,9 +17,18 @@ from .database import (
     create_user,
     update_user_status,
     expire_due_plans,
+    get_user,
+    link_user_public_key,
 )
 
 from .auth import require_admin
+from .wireguard import (
+    get_peer,
+    get_server_status,
+    disable_peer,
+    WireGuardError,
+    WireGuardNotConfigured,
+)
 
 from .scheduler import (
     start_scheduler,
@@ -56,6 +65,10 @@ class UserCreate(BaseModel):
 
 class UserStatusUpdate(BaseModel):
     active: bool
+
+
+class WireGuardLink(BaseModel):
+    public_key: str = Field(min_length=44, max_length=44, pattern=r"^[A-Za-z0-9+/]{43}=$")
 
 
 @app.get("/")
@@ -142,10 +155,21 @@ def admin_update_user_status(
                 detail="Utilisateur introuvable",
             )
 
+        user = get_user(user_id)
+        peer_removed = False
+        if not data.active and user and user.get("public_key"):
+            try:
+                disable_peer(user["public_key"])
+                peer_removed = True
+            except (WireGuardError, WireGuardNotConfigured):
+                # Le compte est déjà bloqué en base ; le moniteur réessaiera.
+                pass
+
         return {
             "success": True,
             "user_id": user_id,
             "active": data.active,
+            "peer_removed": peer_removed,
         }
 
     except HTTPException:
@@ -157,10 +181,52 @@ def admin_update_user_status(
         ) from exc
 
 
+@app.get("/admin/wireguard")
+def admin_wireguard_status(admin=Depends(require_admin)):
+    return get_server_status()
+
+
+@app.post("/admin/users/{user_id}/wireguard")
+def admin_link_wireguard_peer(
+    user_id: int,
+    data: WireGuardLink,
+    admin=Depends(require_admin),
+):
+    try:
+        peer = get_peer(data.public_key)
+        if peer is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Ce peer n'est pas présent sur l'interface WireGuard.",
+            )
+        user = link_user_public_key(user_id, data.public_key)
+        return {
+            "success": True,
+            "user_id": user_id,
+            "username": user["username"],
+            "public_key": data.public_key,
+            "message": "Peer associé. Le suivi du quota démarre au prochain relevé.",
+        }
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except (WireGuardError, WireGuardNotConfigured) as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
 @app.post("/admin/maintenance/expire")
 def admin_expire_plans(admin=Depends(require_admin)):
     try:
         result = expire_due_plans()
+        removed = 0
+        for public_key in result.pop("public_keys", []):
+            try:
+                disable_peer(public_key)
+                removed += 1
+            except (WireGuardError, WireGuardNotConfigured):
+                pass
+        result["peers_disabled"] = removed
 
         return {
             "success": True,
