@@ -37,5 +37,41 @@ class DatabaseQuotaTests(unittest.TestCase):
         self.assertFalse(database.get_user(user["id"])["active"])
 
 
+    def test_wireguard_counters_enforce_quota_and_return_cutoff(self):
+        user = database.create_user("client003", "24h_50")
+        public_key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        database.link_user_public_key(user["id"], public_key, 0, 0)
+        with database.get_connection() as db:
+            db.execute("UPDATE users SET quota_bytes = 10 WHERE id = ?", (user["id"],))
+
+        first = database.record_peer_usage(public_key, 6, 0)
+        self.assertTrue(first["active"])
+        self.assertEqual(first["used_bytes"], 6)
+
+        second = database.record_peer_usage(public_key, 8, 3)
+        self.assertFalse(second["active"])
+        self.assertTrue(second["should_disable"])
+        self.assertEqual(second["used_bytes"], 10)
+        self.assertEqual(second["bytes_added"], 5)
+
+    def test_wireguard_counter_reset_counts_new_counter(self):
+        user = database.create_user("client004", "24h_50")
+        public_key = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
+        database.link_user_public_key(user["id"], public_key, 100, 200)
+        result = database.record_peer_usage(public_key, 7, 9)
+        self.assertEqual(result["bytes_added"], 16)
+
+    def test_expiration_returns_wireguard_keys_for_removal(self):
+        user = database.create_user("client005", "24h_50")
+        public_key = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC="
+        database.link_user_public_key(user["id"], public_key, 0, 0)
+        past = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
+        with database.get_connection() as db:
+            db.execute("UPDATE users SET expires_at = ? WHERE id = ?", (past, user["id"]))
+        result = database.expire_due_plans()
+        self.assertIn(public_key, result["public_keys"])
+        self.assertFalse(database.get_user(user["id"])["active"])
+
+
 if __name__ == "__main__":
     unittest.main()
