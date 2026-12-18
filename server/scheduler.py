@@ -7,7 +7,7 @@ from .database import expire_due_plans, get_linked_users, record_peer_usage
 from .wireguard import get_peers, disable_peer, WireGuardError, WireGuardNotConfigured
 
 logger = logging.getLogger("nexus.scheduler")
-CHECK_INTERVAL = 15
+CHECK_INTERVAL = 5
 _scheduler_task = None
 _running = False
 
