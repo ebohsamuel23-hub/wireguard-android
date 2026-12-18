@@ -277,7 +277,7 @@ def record_usage(user_id, bytes_delta):
         }
 
 
-def link_user_public_key(user_id, public_key):
+def link_user_public_key(user_id, public_key, rx_bytes=None, tx_bytes=None):
     """Associer une clé publique WireGuard à un utilisateur."""
     if not isinstance(public_key, str) or len(public_key) != 44:
         raise ValueError("Clé publique WireGuard invalide")
@@ -289,13 +289,18 @@ def link_user_public_key(user_id, public_key):
     if len(decoded) != 32:
         raise ValueError("Clé publique WireGuard invalide")
 
+    if rx_bytes is not None and (not isinstance(rx_bytes, int) or rx_bytes < 0):
+        raise ValueError("Compteur RX invalide")
+    if tx_bytes is not None and (not isinstance(tx_bytes, int) or tx_bytes < 0):
+        raise ValueError("Compteur TX invalide")
+
     with get_connection() as db:
         try:
             cursor = db.execute(
                 """UPDATE users
-                   SET public_key = ?, last_rx_bytes = NULL, last_tx_bytes = NULL
+                   SET public_key = ?, last_rx_bytes = ?, last_tx_bytes = ?
                    WHERE id = ?""",
-                (public_key, user_id)
+                (public_key, rx_bytes, tx_bytes, user_id)
             )
             db.commit()
         except sqlite3.IntegrityError as exc:
@@ -309,7 +314,7 @@ def get_linked_users():
     """Utilisateurs actifs associés à une clé WireGuard."""
     with get_connection() as db:
         rows = db.execute(
-            "SELECT id, public_key FROM users WHERE active = 1 AND public_key IS NOT NULL"
+            "SELECT id, public_key, active FROM users WHERE public_key IS NOT NULL"
         ).fetchall()
         return [dict(row) for row in rows]
 
