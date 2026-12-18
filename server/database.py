@@ -8,7 +8,7 @@ import sqlite3
 from pathlib import Path
 from datetime import datetime, timezone
 
-from quota import PLANS
+from .quota import PLANS
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -128,7 +128,7 @@ def create_user(username, plan_id, duration_hours=None):
     now = datetime.now(timezone.utc)
 
     if plan.nuit:
-        from quota import TZ, fenetre_nuit
+        from .quota import TZ, fenetre_nuit
 
         local_now = now.astimezone(TZ)
         debut, fin = fenetre_nuit(local_now)
