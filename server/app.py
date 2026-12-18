@@ -52,7 +52,6 @@ app = FastAPI(
 class UserCreate(BaseModel):
     username: str = Field(min_length=3, max_length=50)
     plan_id: str = Field(min_length=1, max_length=50)
-    duration_hours: int = Field(default=24, ge=1, le=720)
 
 
 class UserStatusUpdate(BaseModel):
