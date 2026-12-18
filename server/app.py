@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from fastapi import FastAPI, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
-from database import (
+from .database import (
     init_db,
     dashboard_stats,
     get_users,
@@ -19,9 +19,9 @@ from database import (
     expire_due_plans,
 )
 
-from auth import require_admin
+from .auth import require_admin
 
-from scheduler import (
+from .scheduler import (
     start_scheduler,
     stop_scheduler,
 )
@@ -174,12 +174,12 @@ def admin_expire_plans(admin=Depends(require_admin)):
             detail="Erreur pendant la vérification des forfaits",
         ) from exc
 
-from payments import (
+from .payments import (
     create_payment_request,
     get_payment_status,
     PaymentError,
 )
-from database import get_payments
+from .database import get_payments
 
 
 class PaymentCreate(BaseModel):
