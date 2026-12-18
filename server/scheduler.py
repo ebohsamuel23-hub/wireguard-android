@@ -7,7 +7,7 @@ Gestion automatique de l'expiration des forfaits.
 import asyncio
 import logging
 
-from database import expire_due_plans
+from .database import expire_due_plans
 
 
 logger = logging.getLogger("nexus.scheduler")
