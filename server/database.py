@@ -37,7 +37,9 @@ def init_db():
                 created_at TEXT NOT NULL,
                 expires_at TEXT NOT NULL,
                 quota_bytes INTEGER NOT NULL,
-                used_bytes INTEGER NOT NULL DEFAULT 0
+                used_bytes INTEGER NOT NULL DEFAULT 0,
+                last_rx_bytes INTEGER,
+                last_tx_bytes INTEGER
             )
         """)
 
@@ -54,6 +56,16 @@ def init_db():
                 ALTER TABLE users
                 ADD COLUMN public_key TEXT
             """)
+
+        # Compteurs WireGuard persistants pour calculer les deltas entre sondages.
+        user_columns = {
+            row["name"]
+            for row in db.execute("PRAGMA table_info(users)").fetchall()
+        }
+        if "last_rx_bytes" not in user_columns:
+            db.execute("ALTER TABLE users ADD COLUMN last_rx_bytes INTEGER")
+        if "last_tx_bytes" not in user_columns:
+            db.execute("ALTER TABLE users ADD COLUMN last_tx_bytes INTEGER")
 
         db.execute("""
             CREATE TABLE IF NOT EXISTS payments (
@@ -265,6 +277,100 @@ def record_usage(user_id, bytes_delta):
         }
 
 
+def link_user_public_key(user_id, public_key):
+    """Associer une clé publique WireGuard à un utilisateur."""
+    if not isinstance(public_key, str) or len(public_key) != 44:
+        raise ValueError("Clé publique WireGuard invalide")
+    try:
+        import base64
+        decoded = base64.b64decode(public_key, validate=True)
+    except Exception as exc:
+        raise ValueError("Clé publique WireGuard invalide") from exc
+    if len(decoded) != 32:
+        raise ValueError("Clé publique WireGuard invalide")
+
+    with get_connection() as db:
+        try:
+            cursor = db.execute(
+                """UPDATE users
+                   SET public_key = ?, last_rx_bytes = NULL, last_tx_bytes = NULL
+                   WHERE id = ?""",
+                (public_key, user_id)
+            )
+            db.commit()
+        except sqlite3.IntegrityError as exc:
+            raise ValueError("Cette clé WireGuard est déjà associée à un compte") from exc
+        if cursor.rowcount == 0:
+            raise ValueError("Utilisateur introuvable")
+    return get_user(user_id)
+
+
+def get_linked_users():
+    """Utilisateurs actifs associés à une clé WireGuard."""
+    with get_connection() as db:
+        rows = db.execute(
+            "SELECT id, public_key FROM users WHERE active = 1 AND public_key IS NOT NULL"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+
+def record_peer_usage(public_key, rx_bytes, tx_bytes):
+    """Enregistrer les deltas RX/TX lus dans WireGuard et détecter l'épuisement."""
+    if (not isinstance(rx_bytes, int) or not isinstance(tx_bytes, int)
+            or rx_bytes < 0 or tx_bytes < 0):
+        raise ValueError("Compteurs WireGuard invalides")
+
+    now = datetime.now(timezone.utc)
+    with get_connection() as db:
+        row = db.execute(
+            """SELECT id, active, used_bytes, quota_bytes, expires_at,
+                      last_rx_bytes, last_tx_bytes
+               FROM users WHERE public_key = ?""",
+            (public_key,)
+        ).fetchone()
+        if not row:
+            return {"matched": False, "should_disable": False}
+
+        if not row["active"]:
+            return {"matched": True, "user_id": row["id"], "active": False,
+                    "should_disable": True}
+
+        expiry = datetime.fromisoformat(row["expires_at"])
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=timezone.utc)
+        if expiry <= now:
+            db.execute("UPDATE users SET active = 0, last_rx_bytes = ?, last_tx_bytes = ? WHERE id = ?",
+                       (rx_bytes, tx_bytes, row["id"]))
+            db.commit()
+            return {"matched": True, "user_id": row["id"], "active": False,
+                    "should_disable": True, "reason": "duration_expired"}
+
+        # Première lecture = point de départ. En cas de remise à zéro du
+        # compteur WireGuard, le nouveau compteur devient le delta.
+        if row["last_rx_bytes"] is None or row["last_tx_bytes"] is None:
+            delta = 0
+        else:
+            delta_rx = rx_bytes - row["last_rx_bytes"] if rx_bytes >= row["last_rx_bytes"] else rx_bytes
+            delta_tx = tx_bytes - row["last_tx_bytes"] if tx_bytes >= row["last_tx_bytes"] else tx_bytes
+            delta = delta_rx + delta_tx
+
+        used = min(row["used_bytes"] + delta, row["quota_bytes"])
+        active = used < row["quota_bytes"]
+        db.execute(
+            """UPDATE users SET used_bytes = ?, active = ?,
+                      last_rx_bytes = ?, last_tx_bytes = ? WHERE id = ?""",
+            (used, int(active), rx_bytes, tx_bytes, row["id"])
+        )
+        db.commit()
+        return {
+            "matched": True, "user_id": row["id"], "active": active,
+            "used_bytes": used, "quota_bytes": row["quota_bytes"],
+            "remaining_bytes": max(0, row["quota_bytes"] - used),
+            "bytes_added": delta, "should_disable": not active,
+            "reason": "quota_reached" if not active else None
+        }
+
+
 def get_users():
     """Récupérer tous les utilisateurs."""
 
@@ -327,6 +433,15 @@ def expire_due_plans():
     now = datetime.now(timezone.utc).isoformat()
 
     with get_connection() as db:
+        rows = db.execute(
+            """SELECT public_key FROM users
+               WHERE active = 1
+               AND (expires_at <= ? OR used_bytes >= quota_bytes)
+               AND public_key IS NOT NULL""",
+            (now,)
+        ).fetchall()
+        public_keys = [row["public_key"] for row in rows]
+
         cursor = db.execute("""
             UPDATE users
             SET active = 0
@@ -340,7 +455,8 @@ def expire_due_plans():
         db.commit()
 
         return {
-            "expired_users": cursor.rowcount
+            "expired_users": cursor.rowcount,
+            "public_keys": public_keys
         }
 
 
