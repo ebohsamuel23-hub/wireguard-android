@@ -59,70 +59,57 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:id="@+id/logo_placeholder"
-                    android:layout_width="140dp"
-                    android:layout_height="140dp"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="-24dp"
-                    android:layout_marginBottom="-30dp"
-                    android:src="@drawable/ic_launcher_foreground" />
-
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginBottom="2dp"
-                    android:text="Nexus"
-                    android:textSize="32sp"
-                    android:textStyle="bold" />
+                    android:layout_marginBottom="20dp"
+                    android:background="@drawable/nexus_header_bg"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingStart="20dp"
+                    android:paddingTop="24dp"
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="22dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginBottom="16dp"
-                    android:text="Ta connexion, sécurisée."
-                    android:textSize="18sp" /> <LinearLayout style="@style/NexusRow"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:layout_marginBottom="16dp">
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:id="@+id/logo_placeholder"
+                        android:layout_width="92dp"
+                        android:layout_height="92dp"
+                        android:contentDescription="Logo NEXUS"
+                        android:src="@drawable/ic_launcher_foreground" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Mon forfait"
-        android:textColor="#8E5CF7"
-        android:textSize="16sp"
-        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:letterSpacing="0.12"
+                        android:text="NEXUS"
+                        android:textColor="#FFFFFF"
+                        android:textSize="30sp"
+                        android:textStyle="bold" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="1 Go · 30 jours"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Ta connexion. Sans frontières."
+                        android:textColor="#E5F4FF"
+                        android:textSize="15sp" />
 
-    <ProgressBar
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:max="100"
-        android:progress="30"
-        android:progressTint="#3FA9F5"
-        android:progressBackgroundTint="#33FFFFFF" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Il te reste 300 Mo sur 1 Go"
-        android:textSize="14sp" />
-
-</LinearLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/nexus_row_bg"
+                        android:paddingStart="14dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="6dp"
+                        android:text="PROTECTION • LIBERTÉ • SIMPLICITÉ"
+                        android:textColor="#CDEEFF"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout> 
 
                 <TextView
                     android:layout_width="wrap_content"
