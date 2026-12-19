@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - nexus-backend-dev
+    paths:
+      - "admin/**"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
