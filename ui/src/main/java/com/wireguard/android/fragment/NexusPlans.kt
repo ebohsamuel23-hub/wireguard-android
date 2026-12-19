@@ -7,7 +7,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.wireguard.android.R
@@ -32,6 +31,12 @@ fun setupNexusPlans(root: View, fragment: Fragment) {
     }
 }
 
+private fun normalizeCameroonPhone(value: String): String =
+    value.filter { it.isDigit() }.removePrefix("237")
+
+private fun isValidCameroonMobile(value: String): Boolean =
+    normalizeCameroonPhone(value).matches(Regex("^6[0-9]{8}$"))
+
 private fun showNexusPaymentSheet(fragment: Fragment, price: String, info: String) {
     val context = fragment.context ?: return
     val view = LayoutInflater.from(context).inflate(R.layout.nexus_payment_sheet, null)
@@ -40,10 +45,12 @@ private fun showNexusPaymentSheet(fragment: Fragment, price: String, info: Strin
     val methods = view.findViewById<RadioGroup>(R.id.nexus_pay_methods)
     val receiver = view.findViewById<EditText>(R.id.nexus_pay_receiver)
     val payer = view.findViewById<EditText>(R.id.nexus_pay_payer)
+    val status = view.findViewById<TextView>(R.id.nexus_pay_status)
 
     methods.setOnCheckedChangeListener { _, checkedId ->
         val mobile = checkedId == R.id.nexus_pay_mtn || checkedId == R.id.nexus_pay_orange
         payer.visibility = if (mobile) View.VISIBLE else View.GONE
+        status.text = ""
     }
 
     val dialog = BottomSheetDialog(context)
@@ -51,16 +58,17 @@ private fun showNexusPaymentSheet(fragment: Fragment, price: String, info: Strin
 
     view.findViewById<TextView>(R.id.nexus_pay_button).setOnClickListener {
         val checkedId = methods.checkedRadioButtonId
-        val mobile = checkedId == R.id.nexus_pay_mtn || checkedId == R.id.nexus_pay_orange
+        val mobileMoneySelected =
+            checkedId == R.id.nexus_pay_mtn || checkedId == R.id.nexus_pay_orange
+
         when {
-            receiver.text.toString().trim().isEmpty() ->
-                Toast.makeText(context, "Entre le numéro qui reçoit le forfait.", Toast.LENGTH_SHORT).show()
-            mobile && payer.text.toString().trim().isEmpty() ->
-                Toast.makeText(context, "Entre le numéro qui paie.", Toast.LENGTH_SHORT).show()
-            else -> {
-                Toast.makeText(context, "Le paiement sera bientôt disponible.", Toast.LENGTH_LONG).show()
-                dialog.dismiss()
-            }
+            checkedId == -1 -> status.text = "Choisis un moyen de paiement."
+            !isValidCameroonMobile(receiver.text.toString()) ->
+                receiver.error = "Entre un numéro mobile camerounais valide."
+            mobileMoneySelected && !isValidCameroonMobile(payer.text.toString()) ->
+                payer.error = "Entre un numéro mobile camerounais valide."
+            else -> status.text =
+                "Informations vérifiées. Aucun paiement n'a été lancé : la connexion sécurisée à Flutterwave attend encore le backend Nexus."
         }
     }
     dialog.show()
