@@ -68,12 +68,20 @@
             android:inputType="phone" />
 
         <TextView
+            android:id="@+id/nexus_pay_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="#D97706"
+            android:textSize="13sp" />
+
+        <TextView
             android:id="@+id/nexus_pay_button"
             style="@style/NexusButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Payer"
+            android:text="Vérifier les informations"
             android:textSize="16sp" />
 
         <TextView
