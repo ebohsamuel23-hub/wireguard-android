@@ -1,10 +1,24 @@
 name: NEXUS backend tests
+
 on:
   push:
     branches: [nexus-backend-dev]
+    paths:
+      - "main.py"
+      - "server/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/backend-tests.yml"
   pull_request:
     branches: [nexus-backend-dev]
+    paths:
+      - "main.py"
+      - "server/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/backend-tests.yml"
   workflow_dispatch:
+
 jobs:
   test:
     runs-on: ubuntu-latest
