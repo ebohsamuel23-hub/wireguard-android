@@ -83,11 +83,12 @@
                     android:layout_gravity="center"
                     android:layout_marginBottom="16dp"
                     android:text="Ta connexion, sécurisée."
-                    android:textSize="18sp" /> <LinearLayout style="@style/NexusRow"
+                    android:textSize="18sp" /> <LinearLayout
+    style="@style/NexusRow"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:layout_marginBottom="16dp">
+    android:layout_marginBottom="16dp"
+    android:orientation="vertical">
 
     <TextView
         android:layout_width="wrap_content"
@@ -98,29 +99,33 @@
         android:textStyle="bold" />
 
     <TextView
+        android:id="@+id/nexus_usage_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="1 Go · 30 jours"
-        android:textSize="18sp"
+        android:layout_marginTop="6dp"
+        android:text="Aucun forfait actif synchronisé"
+        android:textSize="17sp"
         android:textStyle="bold" />
 
     <ProgressBar
+        android:id="@+id/nexus_usage_progress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:max="100"
-        android:progress="30"
+        android:progress="0"
         android:progressTint="#3FA9F5"
-        android:progressBackgroundTint="#33FFFFFF" />
+        android:progressBackgroundTint="#33FFFFFF"
+        android:visibility="gone" />
 
     <TextView
-        android:layout_width="wrap_content"
+        android:id="@+id/nexus_usage_details"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Il te reste 300 Mo sur 1 Go"
-        android:textSize="14sp" />
+        android:layout_marginTop="6dp"
+        android:text="Le quota consommé et le solde restant s'afficheront ici après connexion au serveur Nexus."
+        android:textSize="13sp" />
 
 </LinearLayout>
 
