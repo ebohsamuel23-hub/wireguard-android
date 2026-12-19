@@ -115,7 +115,7 @@ class TunnelDetailFragment : BaseFragment(), MenuProvider {
             null -> currentBinding.connectionStateText.text = "Aucun tunnel sélectionné"
         }
 
-        if (tunnel?.state != Tunnel.State.UP) {
+        if (tunnel == null || tunnel.state != Tunnel.State.UP) {
             currentBinding.connectionRxText.text = "—"
             currentBinding.connectionTxText.text = "—"
             currentBinding.connectionHandshakeText.text = "Aucun handshake disponible"
