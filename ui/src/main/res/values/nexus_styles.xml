@@ -4,32 +4,31 @@
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:background">@drawable/nexus_row_bg</item>
-        <item name="android:elevation">6dp</item>
-        <item name="android:padding">12dp</item>
+        <item name="android:elevation">2dp</item>
+        <item name="android:padding">16dp</item>
         <item name="android:layout_marginBottom">12dp</item>
-        <item name="android:layout_marginStart">4dp</item>
-        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:layout_marginStart">2dp</item>
+        <item name="android:layout_marginEnd">2dp</item>
     </style>
-
     <style name="NexusPrice">
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">19sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">#3FA9F5</item>
+        <item name="android:textColor">#43C7FF</item>
     </style>
-
     <style name="NexusInfo">
         <item name="android:textSize">14sp</item>
+        <item name="android:textColor">#C4D2E8</item>
     </style>
-
     <style name="NexusButton">
         <item name="android:background">@drawable/nexus_button_bg</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textColor">#071323</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">14sp</item>
         <item name="android:gravity">center</item>
         <item name="android:clickable">true</item>
-        <item name="android:paddingStart">14dp</item>
-        <item name="android:paddingEnd">14dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingBottom">8dp</item>
     </style>
