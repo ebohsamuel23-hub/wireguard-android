@@ -1,8 +1,25 @@
 name: Build APK
+
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches:
+      - master
+      - nexus-backend-dev
+    paths:
+      - "ui/**"
+      - "tunnel/**"
+      - "gradle/**"
+      - "*.gradle"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - "gradlew"
+      - ".gitmodules"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,3 +40,4 @@ jobs:
         with:
           name: nexus-apk
           path: ui/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
