@@ -109,12 +109,103 @@
                         android:textColor="#CDEEFF"
                         android:textSize="10sp"
                         android:textStyle="bold" />
-                </LinearLayout> 
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/nexus_row_bg"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ÉTAT DE CONNEXION"
+                        android:textColor="#8FA8C9"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.08" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Déconnecté"
+                        android:textColor="#FFFFFF"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Configure un serveur pour commencer à protéger ta connexion."
+                        android:textColor="#C4D2E8"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/nexus_add_server_button"
+                        style="@style/NexusButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="CONFIGURER NEXUS"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="20dp"
+                    android:background="@drawable/nexus_row_bg"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="MON FORFAIT"
+                        android:textColor="#8E5CF7"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.08" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Aucun forfait actif"
+                        android:textColor="#FFFFFF"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+
+                    <ProgressBar
+                        android:id="@+id/nexus_data_usage_progress"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="8dp"
+                        android:layout_marginTop="15dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressTint="#43C7FF"
+                        android:progressBackgroundTint="#334B6688" />
+
+                    <TextView
+                        android:id="@+id/nexus_data_usage_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:text="La consommation de données apparaîtra ici après l’activation d’un forfait."
+                        android:textColor="#B8C7DD"
+                        android:textSize="13sp" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
+                    android:layout_marginBottom="10dp"
                     android:text="Forfaits"
                     android:textSize="24sp"
                     android:textStyle="bold" />
@@ -124,9 +215,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:button="@null"
+                    android:background="@drawable/nexus_row_bg"
                     android:drawableEnd="@drawable/nexus_arrow"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="15dp"
+                    android:paddingBottom="15dp"
+                    android:layout_marginBottom="9dp"
+                    android:minHeight="58dp"
                     android:text="24 heures"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
@@ -156,9 +252,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:button="@null"
+                    android:background="@drawable/nexus_row_bg"
                     android:drawableEnd="@drawable/nexus_arrow"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="15dp"
+                    android:paddingBottom="15dp"
+                    android:layout_marginBottom="9dp"
+                    android:minHeight="58dp"
                     android:text="3 jours"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
@@ -194,9 +295,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:button="@null"
+                    android:background="@drawable/nexus_row_bg"
                     android:drawableEnd="@drawable/nexus_arrow"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="15dp"
+                    android:paddingBottom="15dp"
+                    android:layout_marginBottom="9dp"
+                    android:minHeight="58dp"
                     android:text="30 jours"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
@@ -238,9 +344,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:button="@null"
+                    android:background="@drawable/nexus_row_bg"
                     android:drawableEnd="@drawable/nexus_arrow"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="15dp"
+                    android:paddingBottom="15dp"
+                    android:layout_marginBottom="9dp"
+                    android:minHeight="58dp"
                     android:text="Illimité"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
@@ -264,9 +375,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:button="@null"
+                    android:background="@drawable/nexus_row_bg"
                     android:drawableEnd="@drawable/nexus_arrow"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="15dp"
+                    android:paddingBottom="15dp"
+                    android:layout_marginBottom="9dp"
+                    android:minHeight="58dp"
                     android:text="Nuit (00h à 6h)"
                     android:textColor="#8E5CF7"
                     android:textSize="18sp"
