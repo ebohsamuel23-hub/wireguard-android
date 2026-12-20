@@ -21,16 +21,25 @@ class SchedulerResilienceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_unexpected_cycle_error_does_not_end_monitor_loop(self):
         scheduler._running = True
+        sleep_calls = 0
+
+        async def stop_after_second_sleep(_delay):
+            nonlocal sleep_calls
+            sleep_calls += 1
+            if sleep_calls == 2:
+                scheduler._running = False
+
         with patch(
             "server.scheduler.asyncio.to_thread",
             new=AsyncMock(side_effect=[RuntimeError("temporary failure"), None]),
         ) as run_cycle, patch(
             "server.scheduler.asyncio.sleep",
-            new=AsyncMock(side_effect=lambda _delay: setattr(scheduler, "_running", False)),
+            new=AsyncMock(side_effect=stop_after_second_sleep),
         ):
             await scheduler.scheduler_loop()
 
         self.assertEqual(run_cycle.await_count, 2)
+        self.assertEqual(sleep_calls, 2)
 
 
 if __name__ == "__main__":
