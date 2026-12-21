@@ -39,7 +39,7 @@
             android:clipToPadding="false"
             android:paddingBottom="100dp"
             android:visibility="visible"
-            tools:visibility="gone">
+            tools:visibility="visible">
 
             <LinearLayout
                 android:layout_width="match_parent"

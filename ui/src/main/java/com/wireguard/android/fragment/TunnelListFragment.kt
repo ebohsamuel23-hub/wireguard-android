@@ -287,9 +287,9 @@ class TunnelListFragment : BaseFragment() {
                         )
                         setTextColor(Color.WHITE)
                         textSize = 13f
-                        text = "Pair ${index + 1} · ${peerKey.toBase64().take(12)}…\\n" +
+                        text = "Pair ${index + 1} · ${peerKey.toBase64().take(12)}…\n" +
                             "Reçu : ${formatter.formatShortFileSize(requireContext(), peerStats.rxBytes())} · " +
-                            "Envoyé : ${formatter.formatShortFileSize(requireContext(), peerStats.txBytes())}\\n" +
+                            "Envoyé : ${formatter.formatShortFileSize(requireContext(), peerStats.txBytes())}\n" +
                             "Dernier échange : $handshakeLabel"
                     }
                     peerView.layoutParams = ViewGroup.LayoutParams(
