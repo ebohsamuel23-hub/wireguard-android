@@ -21,6 +21,7 @@ class DatabaseQuotaTests(unittest.TestCase):
 
     def test_usage_reaching_quota_deactivates_user(self):
         user = database.create_user("client001", "24h_50")
+        database.link_user_public_key(user["id"], "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", 0, 0)
         with database.get_connection() as db:
             db.execute("UPDATE users SET quota_bytes = 10 WHERE id = ?", (user["id"],))
         result = database.record_usage(user["id"], 10)
@@ -29,6 +30,7 @@ class DatabaseQuotaTests(unittest.TestCase):
 
     def test_expired_plan_is_deactivated(self):
         user = database.create_user("client002", "24h_50")
+        database.link_user_public_key(user["id"], "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=", 0, 0)
         past = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
         with database.get_connection() as db:
             db.execute("UPDATE users SET expires_at = ? WHERE id = ?", (past, user["id"]))
@@ -39,7 +41,7 @@ class DatabaseQuotaTests(unittest.TestCase):
 
     def test_wireguard_counters_enforce_quota_and_return_cutoff(self):
         user = database.create_user("client003", "24h_50")
-        public_key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        public_key = "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE="
         database.link_user_public_key(user["id"], public_key, 0, 0)
         with database.get_connection() as db:
             db.execute("UPDATE users SET quota_bytes = 10 WHERE id = ?", (user["id"],))
@@ -56,7 +58,7 @@ class DatabaseQuotaTests(unittest.TestCase):
 
     def test_wireguard_counter_reset_counts_new_counter(self):
         user = database.create_user("client004", "24h_50")
-        public_key = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB="
+        public_key = "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD="
         database.link_user_public_key(user["id"], public_key, 100, 200)
         result = database.record_peer_usage(public_key, 7, 9)
         self.assertEqual(result["bytes_added"], 16)
@@ -72,6 +74,26 @@ class DatabaseQuotaTests(unittest.TestCase):
         self.assertIn(public_key, result["public_keys"])
         self.assertFalse(database.get_user(user["id"])["active"])
 
+
+    def test_new_account_stays_pending_until_wireguard_key_is_linked(self):
+        user = database.create_user("pending01", "24h_50")
+        self.assertFalse(user["active"])
+        self.assertIsNone(user.get("public_key"))
+        linked = database.link_user_public_key(
+            user["id"], "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF=", 0, 0
+        )
+        self.assertTrue(linked["active"])
+        self.assertEqual(linked["public_key"], "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF=")
+
+    def test_account_cannot_be_relinked_to_a_different_key(self):
+        user = database.create_user("pending02", "24h_50")
+        database.link_user_public_key(
+            user["id"], "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG=", 0, 0
+        )
+        with self.assertRaises(ValueError):
+            database.link_user_public_key(
+                user["id"], "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH=", 0, 0
+            )
 
 if __name__ == "__main__":
     unittest.main()
