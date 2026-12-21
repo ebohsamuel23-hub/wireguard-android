@@ -1,13 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="360dp" android:height="800dp" android:viewportWidth="360" android:viewportHeight="800">
-    <path android:fillColor="#00000000" android:pathData="M-35,360 C38,292 28,202 92,128 C130,84 151,40 145,-24" android:strokeColor="#6638AFFF" android:strokeWidth="5" />
-    <path android:fillColor="#00000000" android:pathData="M-25,470 C54,410 38,328 112,256 C158,212 174,160 163,112" android:strokeColor="#4437D8FF" android:strokeWidth="2.5" />
-    <path android:fillColor="#00000000" android:pathData="M392,330 C318,274 337,188 272,118 C237,80 218,34 229,-20" android:strokeColor="#663E6BFF" android:strokeWidth="5" />
-    <path android:fillColor="#00000000" android:pathData="M390,470 C318,410 326,330 256,258 C215,216 195,170 202,122" android:strokeColor="#4436B8FF" android:strokeWidth="2.5" />
-    <path android:fillColor="#00000000" android:pathData="M-28,650 C58,588 58,526 104,468 M388,650 C302,588 302,526 256,468" android:strokeColor="#332D8DFF" android:strokeWidth="3" />
-    <path android:fillColor="#D0020714" android:pathData="M180,112 L164,82 L153,120 L132,98 L140,142 L112,126 L128,164 L105,182 L132,195 L126,238 C126,276 149,302 180,304 C211,302 234,276 234,238 L228,195 L255,182 L232,164 L248,126 L220,142 L228,98 L207,120 L196,82 Z" />
-    <path android:fillColor="#B0030A1B" android:pathData="M125,286 C100,306 72,322 55,350 C40,382 32,420 25,470 L335,470 C328,420 320,382 305,350 C288,322 260,306 235,286 C220,312 200,322 180,322 C160,322 140,312 125,286 Z" />
-    <path android:fillColor="#00000000" android:pathData="M146,226 L166,219 L163,231 L146,233 M194,219 L214,226 L214,233 L197,231" android:strokeColor="#FF43DFFF" android:strokeWidth="3.2" android:strokeLineCap="round" />
-    <path android:fillColor="#00000000" android:pathData="M100,250 C80,220 88,182 110,160 M260,250 C280,220 272,182 250,160 M72,330 C38,290 48,250 70,220 M288,330 C322,290 312,250 290,220" android:strokeColor="#5536AFFF" android:strokeWidth="4" />
-    <path android:fillColor="#4D8FEAFF" android:pathData="M43,95a2,2 0,1 0,4 0a2,2 0,1 0,-4 0 M82,236a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0 M305,82a2,2 0,1 0,4 0a2,2 0,1 0,-4 0 M276,202a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0 M28,538a2,2 0,1 0,4 0a2,2 0,1 0,-4 0 M330,560a2,2 0,1 0,4 0a2,2 0,1 0,-4 0 M67,720a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0 M294,730a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="800dp"
+    android:viewportWidth="360"
+    android:viewportHeight="800">
+
+    <!-- Fine orbital curves: deliberately kept away from the visual center. -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M-52,286 C30,246 54,158 112,92 C145,54 158,18 154,-24"
+        android:strokeColor="#3338AFFF"
+        android:strokeWidth="2.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M-48,394 C34,348 62,264 124,198"
+        android:strokeColor="#2237D8FF"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M412,286 C330,246 306,158 248,92 C215,54 202,18 206,-24"
+        android:strokeColor="#333E6BFF"
+        android:strokeWidth="2.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M408,394 C326,348 298,264 236,198"
+        android:strokeColor="#2236B8FF"
+        android:strokeWidth="1.2" />
+
+    <!-- Low-contrast lower arcs add depth without competing with cards. -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M-42,664 C34,614 66,558 104,500"
+        android:strokeColor="#222D8DFF"
+        android:strokeWidth="1.5" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M402,664 C326,614 294,558 256,500"
+        android:strokeColor="#222D8DFF"
+        android:strokeWidth="1.5" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M-20,748 C62,704 94,650 126,602 M380,748 C298,704 266,650 234,602"
+        android:strokeColor="#182D8DFF"
+        android:strokeWidth="1" />
+
+    <!-- Sparse, small ambient particles. -->
+    <path
+        android:fillColor="#4D8FEAFF"
+        android:pathData="M43,95a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0 M82,236a1,1 0,1 0,2 0a1,1 0,1 0,-2 0 M305,82a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0 M276,202a1,1 0,1 0,2 0a1,1 0,1 0,-2 0 M28,538a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0 M330,560a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0 M67,720a1,1 0,1 0,2 0a1,1 0,1 0,-2 0 M294,730a1,1 0,1 0,2 0a1,1 0,1 0,-2 0" />
 </vector>
