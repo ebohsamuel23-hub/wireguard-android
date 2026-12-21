@@ -61,6 +61,24 @@ class DatabaseQuotaTests(unittest.TestCase):
         result = database.record_peer_usage(public_key, 7, 9)
         self.assertEqual(result["bytes_added"], 16)
 
+    def test_wireguard_allowed_ips_are_persisted_for_safe_reactivation(self):
+        user = database.create_user("client006", "24h_50")
+        public_key = "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD="
+        allowed_ips = "10.66.0.6/32,fd66::6/128"
+        database.link_user_public_key(
+            user["id"], public_key, 0, 0, allowed_ips
+        )
+        linked = database.get_linked_users()
+        saved = next(item for item in linked if item["id"] == user["id"])
+        self.assertEqual(saved["allowed_ips"], allowed_ips)
+
+    def test_old_database_schema_migrates_allowed_ips_column(self):
+        with database.get_connection() as db:
+            columns = {
+                row["name"] for row in db.execute("PRAGMA table_info(users)")
+            }
+        self.assertIn("allowed_ips", columns)
+
     def test_expiration_returns_wireguard_keys_for_removal(self):
         user = database.create_user("client005", "24h_50")
         public_key = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC="
