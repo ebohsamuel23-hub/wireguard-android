@@ -249,14 +249,14 @@ class TunnelListFragment : BaseFragment() {
                 "Le tunnel WireGuard est actif et protège le trafic configuré."
             else
                 "Le tunnel est configuré, mais aucune connexion WireGuard n'est active."
-            currentBinding.nexusConnectionTunnel.text = "Serveur : \${selected.name}"
+            currentBinding.nexusConnectionTunnel.text = "Serveur : ${selected.name}"
 
             if (currentBinding.nexusStatusPage.visibility == View.VISIBLE && connected) {
                 val stats = selected.getStatisticsAsync()
                 val formatter = android.text.format.Formatter
                 currentBinding.nexusConnectionTransfer.text =
-                    "Trafic reçu : \${formatter.formatShortFileSize(requireContext(), stats.totalRx())}\n" +
-                    "Trafic envoyé : \${formatter.formatShortFileSize(requireContext(), stats.totalTx())}"
+                    "Trafic reçu : ${formatter.formatShortFileSize(requireContext(), stats.totalRx())}\n" +
+                    "Trafic envoyé : ${formatter.formatShortFileSize(requireContext(), stats.totalTx())}"
 
                 val latestHandshake = stats.peers()
                     .mapNotNull { stats.peer(it)?.latestHandshakeEpochMillis() }
@@ -265,7 +265,7 @@ class TunnelListFragment : BaseFragment() {
                 currentBinding.nexusConnectionHandshake.text = if (latestHandshake == null)
                     "Dernier échange : en attente"
                 else
-                    "Dernier échange : \${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(latestHandshake))}"
+                    "Dernier échange : ${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(latestHandshake))}"
             } else {
                 currentBinding.nexusConnectionTransfer.text = "Trafic reçu : —\nTrafic envoyé : —"
                 currentBinding.nexusConnectionHandshake.text = "Dernier échange : —"
