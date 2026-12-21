@@ -536,10 +536,10 @@ def record_payment(
     if payment_status not in ("pending", "paid", "failed"):
         raise ValueError("Statut de paiement invalide")
 
-    if provider not in ("mtn_momo", "orange_money"):
+    if provider not in ("mtn_momo", "orange_money", "stripe"):
         raise ValueError("Fournisseur de paiement invalide")
 
-    if not phone_number or not plan_code:
+    if (provider != "stripe" and not phone_number) or not plan_code:
         raise ValueError(
             "Téléphone et code du forfait obligatoires"
         )
