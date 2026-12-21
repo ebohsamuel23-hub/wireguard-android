@@ -9,6 +9,7 @@ import android.content.res.Resources
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -42,6 +43,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
  * Fragment containing a list of known WireGuard tunnels. It allows creating and deleting tunnels.
@@ -82,6 +84,8 @@ class TunnelListFragment : BaseFragment() {
     }
 
     private val snackbarUpdateShower = SnackbarUpdateShower(this)
+    private var swipeStartX = 0f
+    private var swipeStartY = 0f
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -132,11 +136,68 @@ class TunnelListFragment : BaseFragment() {
             executePendingBindings()
             snackbarUpdateShower.attach(mainContainer, createFab)
             setupNexusPlans(root, this@TunnelListFragment)
+            installNexusSwipeHandlers(root)
+            refreshNexusConnectionStatus()
         }
         backPressedCallback = requireActivity().onBackPressedDispatcher.addCallback(this) { actionMode?.finish() }
         backPressedCallback?.isEnabled = false
 
         return binding?.root
+    }
+
+    private fun installNexusSwipeHandlers(view: View) {
+        view.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    swipeStartX = event.x
+                    swipeStartY = event.y
+                }
+                MotionEvent.ACTION_UP -> {
+                    val dx = event.x - swipeStartX
+                    val dy = event.y - swipeStartY
+                    if (abs(dx) > 90f && abs(dx) > abs(dy) * 1.4f) {
+                        val currentBinding = binding
+                        if (currentBinding != null) {
+                            if (dx < 0f && currentBinding.nexusStatusPage.visibility != View.VISIBLE) {
+                                currentBinding.nexusMainPage.visibility = View.GONE
+                                currentBinding.nexusStatusPage.visibility = View.VISIBLE
+                                refreshNexusConnectionStatus()
+                            } else if (dx > 0f && currentBinding.nexusStatusPage.visibility == View.VISIBLE) {
+                                currentBinding.nexusStatusPage.visibility = View.GONE
+                                currentBinding.nexusMainPage.visibility = View.VISIBLE
+                            }
+                        }
+                    }
+                }
+            }
+            false
+        }
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) installNexusSwipeHandlers(view.getChildAt(index))
+        }
+    }
+
+    private fun refreshNexusConnectionStatus() {
+        val currentBinding = binding ?: return
+        lifecycleScope.launch {
+            val tunnels = Application.getTunnelManager().getTunnels()
+            val active = tunnels.firstOrNull { it.state == com.wireguard.android.backend.Tunnel.State.UP }
+            val selected = active ?: selectedTunnel
+            if (selected == null) {
+                currentBinding.nexusConnectionState.text = "Déconnecté"
+                currentBinding.nexusConnectionDetail.text = "Aucun tunnel actif. Ajoute ou sélectionne un serveur pour commencer."
+                currentBinding.nexusConnectionTunnel.text = "Serveur : aucun"
+                currentBinding.nexusConnectionTransfer.text = "Trafic : —"
+            } else {
+                val connected = selected.state == com.wireguard.android.backend.Tunnel.State.UP
+                currentBinding.nexusConnectionState.text = if (connected) "Connecté" else "Déconnecté"
+                currentBinding.nexusConnectionDetail.text = if (connected) "Le tunnel WireGuard est actif." else "Le tunnel est prêt mais n'est pas connecté."
+                currentBinding.nexusConnectionTunnel.text = "Serveur : ${selected.name}"
+                val stats = try { selected.getStatisticsAsync() } catch (_: Throwable) { null }
+                currentBinding.nexusConnectionTransfer.text = if (stats == null) "Trafic : indisponible" else
+                    "Trafic reçu : ${android.text.format.Formatter.formatShortFileSize(requireContext(), stats.totalRx)}\nTrafic envoyé : ${android.text.format.Formatter.formatShortFileSize(requireContext(), stats.totalTx)}"
+            }
+        }
     }
 
     override fun onDestroyView() {
