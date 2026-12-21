@@ -1,0 +1,36 @@
+name: NEXUS backend tests
+
+on:
+  push:
+    branches:
+      - nexus-backend-dev
+    paths:
+      - "server/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/nexus-backend-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-backend-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout backend branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install backend dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Compile Python modules
+        run: python -m compileall -q server tests
+      - name: Run backend unit tests
+        run: python -m unittest discover -s tests -v
