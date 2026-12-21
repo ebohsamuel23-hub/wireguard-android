@@ -195,7 +195,7 @@ class TunnelListFragment : BaseFragment() {
                 currentBinding.nexusConnectionTunnel.text = "Serveur : ${selected.name}"
                 val stats = try { selected.getStatisticsAsync() } catch (_: Throwable) { null }
                 currentBinding.nexusConnectionTransfer.text = if (stats == null) "Trafic : indisponible" else
-                    "Trafic reçu : ${android.text.format.Formatter.formatShortFileSize(requireContext(), stats.totalRx)}\nTrafic envoyé : ${android.text.format.Formatter.formatShortFileSize(requireContext(), stats.totalTx)}"
+                    "Trafic reçu : ${android.text.format.Formatter.formatShortFileSize(requireContext(), stats.totalRx())}\nTrafic envoyé : ${android.text.format.Formatter.formatShortFileSize(requireContext(), stats.totalTx())}"
             }
         }
     }
