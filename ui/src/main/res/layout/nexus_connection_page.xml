@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="match_parent"
+ android:background="#080D1B" android:fillViewport="true">
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:orientation="vertical" android:padding="22dp">
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+   android:text="NEXUS  /  CONNEXION" android:textColor="#8E5CF7" android:textSize="12sp"
+   android:letterSpacing="0.12" android:textStyle="bold"/>
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+   android:layout_marginTop="18dp" android:text="État de connexion" android:textColor="#FFFFFF"
+   android:textSize="29sp" android:textStyle="bold"/>
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+   android:layout_marginTop="7dp" android:text="Surveille ta session VPN."
+   android:textColor="#9AA8C2" android:textSize="14sp"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="26dp" android:background="@drawable/nexus_connection_card"
+   android:orientation="vertical" android:padding="20dp">
+   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:text="STATUT DU TUNNEL" android:textColor="#9AA8C2" android:textSize="11sp"
+    android:textStyle="bold"/>
+   <TextView android:id="@+id/nexus_connection_state" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:layout_marginTop="15dp"
+    android:text="Aucun tunnel sélectionné" android:textColor="#FFFFFF"
+    android:textSize="22sp" android:textStyle="bold"/>
+   <TextView android:id="@+id/nexus_connection_hint" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:layout_marginTop="8dp"
+    android:text="Sélectionne un tunnel WireGuard pour afficher son état."
+    android:textColor="#AAB6CC" android:textSize="13sp"/>
+  </LinearLayout>
+  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+   android:layout_marginTop="25dp" android:text="TRAFIC DE LA SESSION"
+   android:textColor="#8E5CF7" android:textSize="12sp" android:textStyle="bold"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="12dp" android:orientation="horizontal">
+   <LinearLayout android:layout_width="0dp" android:layout_height="112dp"
+    android:layout_weight="1" android:layout_marginEnd="6dp"
+    android:background="@drawable/nexus_connection_card" android:gravity="center_vertical"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+     android:text="↓  REÇU" android:textColor="#55B8FF" android:textSize="11sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/nexus_connection_rx" android:layout_width="wrap_content"
+     android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="—"
+     android:textColor="#FFFFFF" android:textSize="23sp" android:textStyle="bold"/>
+   </LinearLayout>
+   <LinearLayout android:layout_width="0dp" android:layout_height="112dp"
+    android:layout_weight="1" android:layout_marginStart="6dp"
+    android:background="@drawable/nexus_connection_card" android:gravity="center_vertical"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+     android:text="↑  ENVOYÉ" android:textColor="#B28BFF" android:textSize="11sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/nexus_connection_tx" android:layout_width="wrap_content"
+     android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="—"
+     android:textColor="#FFFFFF" android:textSize="23sp" android:textStyle="bold"/>
+   </LinearLayout>
+  </LinearLayout>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="12dp" android:background="@drawable/nexus_connection_card"
+   android:orientation="vertical" android:padding="18dp">
+   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:text="DERNIER HANDSHAKE" android:textColor="#9AA8C2"
+    android:textSize="11sp" android:textStyle="bold"/>
+   <TextView android:id="@+id/nexus_connection_handshake" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:layout_marginTop="9dp"
+    android:text="En attente des données du tunnel" android:textColor="#FFFFFF" android:textSize="15sp"/>
+  </LinearLayout>
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+   android:layout_marginTop="22dp" android:gravity="center"
+   android:text="GLISSE VERS LA DROITE POUR REVENIR AUX FORFAITS"
+   android:textColor="#73819B" android:textSize="10sp" android:letterSpacing="0.06"/>
+ </LinearLayout>
+</ScrollView>
