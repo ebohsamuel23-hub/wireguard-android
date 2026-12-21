@@ -1,8 +1,12 @@
 name: NEXUS backend tests
 
+concurrency:
+  group: nexus-backend-tests-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   push:
-    branches: [nexus-backend-dev]
+    branches: [nexus-backend-dev, nexus-scheduler-resilience]
     paths:
       - "main.py"
       - "server/**"
