@@ -21,20 +21,20 @@ import com.wireguard.android.databinding.TunnelDetailFragmentBinding
 import com.wireguard.android.databinding.TunnelDetailPeerBinding
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.util.QuantityFormatter
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Fragment that shows details about a specific tunnel.
+ * Fragment that shows details about a specific tunnel and its live connection status.
  */
 class TunnelDetailFragment : BaseFragment(), MenuProvider {
     private var binding: TunnelDetailFragmentBinding? = null
-    private var lastState = Tunnel.State.TOGGLE
-    private var timerActive = true
+    private var statsJob: Job? = null
 
-    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        return false
-    }
+    override fun onMenuItemSelected(menuItem: MenuItem): Boolean = false
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.tunnel_detail, menu)
@@ -56,15 +56,17 @@ class TunnelDetailFragment : BaseFragment(), MenuProvider {
     }
 
     override fun onDestroyView() {
+        statsJob?.cancel()
+        statsJob = null
         binding = null
         super.onDestroyView()
     }
 
     override fun onResume() {
         super.onResume()
-        timerActive = true
-        lifecycleScope.launch {
-            while (timerActive) {
+        statsJob?.cancel()
+        statsJob = lifecycleScope.launch {
+            while (isActive) {
                 updateStats()
                 delay(1000)
             }
@@ -72,25 +74,28 @@ class TunnelDetailFragment : BaseFragment(), MenuProvider {
     }
 
     override fun onSelectedTunnelChanged(oldTunnel: ObservableTunnel?, newTunnel: ObservableTunnel?) {
-        val binding = binding ?: return
-        binding.tunnel = newTunnel
+        val currentBinding = binding ?: return
+        currentBinding.tunnel = newTunnel
         if (newTunnel == null) {
-            binding.config = null
+            currentBinding.config = null
         } else {
             lifecycleScope.launch {
                 try {
-                    binding.config = newTunnel.getConfigAsync()
-                } catch (_: Throwable) {
-                    binding.config = null
+                    val config = newTunnel.getConfigAsync()
+                    if (binding === currentBinding) currentBinding.config = config
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    if (binding === currentBinding) currentBinding.config = null
                 }
             }
         }
-        lastState = Tunnel.State.TOGGLE
         lifecycleScope.launch { updateStats() }
     }
 
     override fun onStop() {
-        timerActive = false
+        statsJob?.cancel()
+        statsJob = null
         super.onStop()
     }
 
@@ -102,18 +107,44 @@ class TunnelDetailFragment : BaseFragment(), MenuProvider {
     }
 
     private suspend fun updateStats() {
-        val binding = binding ?: return
-        val tunnel = binding.tunnel ?: return
+        val currentBinding = binding ?: return
+        val tunnel = currentBinding.tunnel
         if (!isResumed) return
-        val state = tunnel.state
-        if (state != Tunnel.State.UP && lastState == state) return
-        lastState = state
+
+        when (tunnel?.state) {
+            Tunnel.State.UP -> currentBinding.connectionStateText.text = "Connecté · tunnel WireGuard actif"
+            Tunnel.State.TOGGLE -> currentBinding.connectionStateText.text = "Changement d'état en cours…"
+            Tunnel.State.DOWN -> currentBinding.connectionStateText.text = "Déconnecté"
+            null -> currentBinding.connectionStateText.text = "Aucun tunnel sélectionné"
+        }
+
+        if (tunnel == null || tunnel.state != Tunnel.State.UP) {
+            currentBinding.connectionRxText.text = "—"
+            currentBinding.connectionTxText.text = "—"
+            currentBinding.connectionHandshakeText.text = "Aucun handshake disponible"
+            clearPeerStats(currentBinding)
+            return
+        }
+
         try {
             val statistics = tunnel.getStatisticsAsync()
-            for (i in 0 until binding.peersLayout.childCount) {
-                val peer: TunnelDetailPeerBinding = DataBindingUtil.getBinding(binding.peersLayout.getChildAt(i))
-                    ?: continue
-                val publicKey = peer.item!!.publicKey
+            if (binding !== currentBinding || !isResumed) return
+
+            currentBinding.connectionRxText.text = QuantityFormatter.formatBytes(statistics.totalRx())
+            currentBinding.connectionTxText.text = QuantityFormatter.formatBytes(statistics.totalTx())
+
+            val latestHandshake = statistics.peers()
+                .mapNotNull { statistics.peer(it)?.latestHandshakeEpochMillis }
+                .filter { it > 0L }
+                .maxOrNull() ?: 0L
+            currentBinding.connectionHandshakeText.text =
+                if (latestHandshake > 0L) QuantityFormatter.formatEpochAgo(latestHandshake)
+                else "En attente du premier handshake"
+
+            for (i in 0 until currentBinding.peersLayout.childCount) {
+                val peer: TunnelDetailPeerBinding =
+                    DataBindingUtil.getBinding(currentBinding.peersLayout.getChildAt(i)) ?: continue
+                val publicKey = peer.item?.publicKey ?: continue
                 val peerStats = statistics.peer(publicKey)
                 if (peerStats == null || (peerStats.rxBytes == 0L && peerStats.txBytes == 0L)) {
                     peer.transferLabel.visibility = View.GONE
@@ -131,20 +162,31 @@ class TunnelDetailFragment : BaseFragment(), MenuProvider {
                     peer.latestHandshakeLabel.visibility = View.GONE
                     peer.latestHandshakeText.visibility = View.GONE
                 } else {
-                    peer.latestHandshakeText.text = QuantityFormatter.formatEpochAgo(peerStats.latestHandshakeEpochMillis)
+                    peer.latestHandshakeText.text =
+                        QuantityFormatter.formatEpochAgo(peerStats.latestHandshakeEpochMillis)
                     peer.latestHandshakeLabel.visibility = View.VISIBLE
                     peer.latestHandshakeText.visibility = View.VISIBLE
                 }
             }
-        } catch (e: Throwable) {
-            for (i in 0 until binding.peersLayout.childCount) {
-                val peer: TunnelDetailPeerBinding = DataBindingUtil.getBinding(binding.peersLayout.getChildAt(i))
-                    ?: continue
-                peer.transferLabel.visibility = View.GONE
-                peer.transferText.visibility = View.GONE
-                peer.latestHandshakeLabel.visibility = View.GONE
-                peer.latestHandshakeText.visibility = View.GONE
-            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            if (binding !== currentBinding) return
+            currentBinding.connectionRxText.text = "Indisponible"
+            currentBinding.connectionTxText.text = "Indisponible"
+            currentBinding.connectionHandshakeText.text = "Statistiques temporairement indisponibles"
+            clearPeerStats(currentBinding)
+        }
+    }
+
+    private fun clearPeerStats(currentBinding: TunnelDetailFragmentBinding) {
+        for (i in 0 until currentBinding.peersLayout.childCount) {
+            val peer: TunnelDetailPeerBinding =
+                DataBindingUtil.getBinding(currentBinding.peersLayout.getChildAt(i)) ?: continue
+            peer.transferLabel.visibility = View.GONE
+            peer.transferText.visibility = View.GONE
+            peer.latestHandshakeLabel.visibility = View.GONE
+            peer.latestHandshakeText.visibility = View.GONE
         }
     }
 }

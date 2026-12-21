@@ -1,11 +1,18 @@
 name: Build APK
+concurrency:
+  group: nexus-android-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
   push:
+    branches: [master, nexus-connection-status]
+  pull_request:
     branches: [master]
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,7 +25,7 @@ jobs:
         with:
           go-version: stable
       - run: chmod +x gradlew
-      - run: ./gradlew assembleDebug
+      - run: ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: nexus-apk
