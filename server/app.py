@@ -26,6 +26,7 @@ from .wireguard import (
     get_peer,
     get_server_status,
     disable_peer,
+    enable_peer,
     WireGuardError,
     WireGuardNotConfigured,
 )
@@ -144,32 +145,57 @@ def admin_update_user_status(
     admin=Depends(require_admin),
 ):
     try:
-        result = update_user_status(
-            user_id=user_id,
-            active=data.active,
-        )
-
-        if not result:
-            raise HTTPException(
-                status_code=404,
-                detail="Utilisateur introuvable",
-            )
-
         user = get_user(user_id)
+        if user is None:
+            raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+
         peer_removed = False
-        if not data.active and user and user.get("public_key"):
+        peer_enabled = False
+
+        if data.active and user.get("public_key"):
+            allowed_ips = user.get("allowed_ips")
+            if not allowed_ips:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Réactivation impossible : les adresses autorisées WireGuard ne sont pas enregistrées.",
+                )
+
+            # Valider le forfait en base avant de réinstaller le peer.
+            if not update_user_status(user_id=user_id, active=True):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Forfait expiré ou quota épuisé : impossible de réactiver ce compte.",
+                )
             try:
-                disable_peer(user["public_key"])
-                peer_removed = True
-            except (WireGuardError, WireGuardNotConfigured):
-                # Le compte est déjà bloqué en base ; le moniteur réessaiera.
-                pass
+                enable_peer(user["public_key"], allowed_ips)
+                peer_enabled = True
+            except (WireGuardError, WireGuardNotConfigured, ValueError) as exc:
+                update_user_status(user_id=user_id, active=False)
+                raise HTTPException(
+                    status_code=503,
+                    detail="Le peer WireGuard n'a pas pu être réactivé.",
+                ) from exc
+        else:
+            result = update_user_status(user_id=user_id, active=data.active)
+            if not result:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Forfait expiré, quota épuisé ou utilisateur introuvable.",
+                )
+            if not data.active and user.get("public_key"):
+                try:
+                    disable_peer(user["public_key"])
+                    peer_removed = True
+                except (WireGuardError, WireGuardNotConfigured):
+                    # Le compte reste bloqué en base ; le moniteur réessaiera.
+                    pass
 
         return {
             "success": True,
             "user_id": user_id,
             "active": data.active,
             "peer_removed": peer_removed,
+            "peer_enabled": peer_enabled,
         }
 
     except HTTPException:
@@ -204,6 +230,7 @@ def admin_link_wireguard_peer(
             data.public_key,
             peer["transfer_rx"],
             peer["transfer_tx"],
+            peer["allowed_ips"],
         )
         return {
             "success": True,
