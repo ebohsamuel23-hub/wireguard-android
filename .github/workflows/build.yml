@@ -1,4 +1,8 @@
 name: Build APK
+concurrency:
+  group: nexus-android-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
   push:
