@@ -124,7 +124,7 @@ class NexusConnectionFragment : BaseFragment() {
             status.text = "Connecté"
             tunnelText?.text = "Tunnel actif : ${activeTunnel.name}"
             val stats = activeTunnel.getStatisticsAsync()
-            transferText?.text = "Reçu : ${QuantityFormatter.formatBytes(stats.totalRx)}   ·   Envoyé : ${QuantityFormatter.formatBytes(stats.totalTx)}"
+            transferText?.text = "Reçu : ${QuantityFormatter.formatBytes(stats.totalRx())}   ·   Envoyé : ${QuantityFormatter.formatBytes(stats.totalTx())}"
         } catch (_: Throwable) {
             status.text = "État indisponible"
             tunnelText?.text = "Impossible de lire l’état du tunnel pour le moment."
