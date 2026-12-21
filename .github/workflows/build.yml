@@ -6,6 +6,7 @@ on:
     branches:
       - master
       - nexus-backend-dev
+      - nexus-ui-polish
     paths:
       - "ui/**"
       - "tunnel/**"
