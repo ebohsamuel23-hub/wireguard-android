@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from .database import get_connection, get_user, record_payment
 from .payments import generate_payment_reference
-from .quota import PLANS
+from .quota import PLANS, TZ, fenetre_nuit
 
 
 class StripeCheckoutError(Exception):
@@ -107,6 +107,8 @@ def process_verified_webhook(payload: bytes, signature_header: str):
         raise StripeCheckoutError("Evenement Stripe mal forme.") from exc
     if event_type != "checkout.session.completed":
         return {"received": True, "ignored": True, "event_type": event_type}
+    if session.get("livemode") is not False:
+        raise StripeCheckoutError("Seules les sessions Stripe de test sont acceptees.")
     if session.get("payment_status") != "paid":
         raise StripeCheckoutError("La session Checkout n'est pas payee.")
     metadata = session.get("metadata") or {}
@@ -134,7 +136,11 @@ def process_verified_webhook(payload: bytes, signature_header: str):
         if payment["status"] != "pending":
             raise StripeCheckoutError("Ce paiement n'est plus en attente.")
         now = datetime.now(timezone.utc)
-        expires = now + (plan.duree if plan.duree else timedelta(hours=6))
+        if plan.nuit:
+            _, local_end = fenetre_nuit(now.astimezone(TZ))
+            expires = local_end.astimezone(timezone.utc)
+        else:
+            expires = now + plan.duree
         user = db.execute(
             "SELECT public_key FROM users WHERE id = ?", (user_id,)
         ).fetchone()
