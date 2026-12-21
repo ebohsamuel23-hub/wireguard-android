@@ -39,7 +39,8 @@ def init_db():
                 quota_bytes INTEGER NOT NULL,
                 used_bytes INTEGER NOT NULL DEFAULT 0,
                 last_rx_bytes INTEGER,
-                last_tx_bytes INTEGER
+                last_tx_bytes INTEGER,
+                allowed_ips TEXT
             )
         """)
 
@@ -66,6 +67,8 @@ def init_db():
             db.execute("ALTER TABLE users ADD COLUMN last_rx_bytes INTEGER")
         if "last_tx_bytes" not in user_columns:
             db.execute("ALTER TABLE users ADD COLUMN last_tx_bytes INTEGER")
+        if "allowed_ips" not in user_columns:
+            db.execute("ALTER TABLE users ADD COLUMN allowed_ips TEXT")
 
         db.execute("""
             CREATE TABLE IF NOT EXISTS payments (
@@ -277,8 +280,8 @@ def record_usage(user_id, bytes_delta):
         }
 
 
-def link_user_public_key(user_id, public_key, rx_bytes=None, tx_bytes=None):
-    """Associer une clé publique WireGuard à un utilisateur."""
+def link_user_public_key(user_id, public_key, rx_bytes=None, tx_bytes=None, allowed_ips=None):
+    """Associer une clé publique WireGuard et mémoriser ses adresses autorisées."""
     if not isinstance(public_key, str) or len(public_key) != 44:
         raise ValueError("Clé publique WireGuard invalide")
     try:
@@ -293,14 +296,19 @@ def link_user_public_key(user_id, public_key, rx_bytes=None, tx_bytes=None):
         raise ValueError("Compteur RX invalide")
     if tx_bytes is not None and (not isinstance(tx_bytes, int) or tx_bytes < 0):
         raise ValueError("Compteur TX invalide")
+    if allowed_ips is not None and (
+        not isinstance(allowed_ips, str) or not allowed_ips.strip()
+    ):
+        raise ValueError("Adresses WireGuard autorisées invalides")
 
     with get_connection() as db:
         try:
             cursor = db.execute(
                 """UPDATE users
-                   SET public_key = ?, last_rx_bytes = ?, last_tx_bytes = ?
+                   SET public_key = ?, last_rx_bytes = ?, last_tx_bytes = ?,
+                       allowed_ips = ?
                    WHERE id = ?""",
-                (public_key, rx_bytes, tx_bytes, user_id)
+                (public_key, rx_bytes, tx_bytes, allowed_ips, user_id)
             )
             db.commit()
         except sqlite3.IntegrityError as exc:
@@ -314,7 +322,7 @@ def get_linked_users():
     """Utilisateurs actifs associés à une clé WireGuard."""
     with get_connection() as db:
         rows = db.execute(
-            "SELECT id, public_key, active FROM users WHERE public_key IS NOT NULL"
+            "SELECT id, public_key, active, allowed_ips FROM users WHERE public_key IS NOT NULL"
         ).fetchall()
         return [dict(row) for row in rows]
 
