@@ -88,8 +88,13 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
                             supportFragmentManager.backStackEntryCount == 0
                         ) {
                             supportFragmentManager.commit {
+                                setCustomAnimations(
+                                    R.anim.nexus_page_enter,
+                                    R.anim.nexus_page_exit,
+                                    R.anim.nexus_page_pop_enter,
+                                    R.anim.nexus_page_pop_exit
+                                )
                                 replace(R.id.list_detail_container, NexusConnectionFragment())
-                                setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                                 addToBackStack("nexus_connection")
                             }
                             return true
