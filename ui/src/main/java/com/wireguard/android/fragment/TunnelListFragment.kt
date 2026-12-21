@@ -242,7 +242,9 @@ class TunnelListFragment : BaseFragment() {
                 currentBinding.nexusConnectionTransfer.text = "Trafic reçu : —\nTrafic envoyé : —"
                 currentBinding.nexusConnectionHandshake.text = "Dernier échange : —"
                 currentBinding.nexusConnectionPeers.text = "Pairs WireGuard : —"
+                currentBinding.nexusConnectionPeerDetails.removeAllViews()
                 currentBinding.nexusConnectionPeers.text = "Pairs WireGuard : 0"
+                currentBinding.nexusConnectionPeerDetails.removeAllViews()
                 return
             }
 
@@ -264,7 +266,38 @@ class TunnelListFragment : BaseFragment() {
                     .mapNotNull { stats.peer(it)?.latestHandshakeEpochMillis() }
                     .filter { it > 0L }
                     .maxOrNull()
-                currentBinding.nexusConnectionPeers.text = "Pairs WireGuard : ${stats.peers().size}"
+                val peerKeys = stats.peers()
+                currentBinding.nexusConnectionPeers.text = "Pairs WireGuard : ${peerKeys.size}"
+                val peerDetails = currentBinding.nexusConnectionPeerDetails
+                peerDetails.removeAllViews()
+                peerKeys.forEachIndexed { index, peerKey ->
+                    val peerStats = stats.peer(peerKey) ?: return@forEachIndexed
+                    val peerHandshake = peerStats.latestHandshakeEpochMillis()
+                    val handshakeLabel = if (peerHandshake > 0L)
+                        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(peerHandshake))
+                    else
+                        "En attente"
+                    val peerView = android.widget.TextView(requireContext()).apply {
+                        setBackgroundResource(R.drawable.nexus_row_bg)
+                        setPadding(
+                            (16 * resources.displayMetrics.density).toInt(),
+                            (14 * resources.displayMetrics.density).toInt(),
+                            (16 * resources.displayMetrics.density).toInt(),
+                            (14 * resources.displayMetrics.density).toInt()
+                        )
+                        setTextColor(Color.WHITE)
+                        textSize = 13f
+                        text = "Pair ${index + 1} · ${peerKey.toBase64().take(12)}…\\n" +
+                            "Reçu : ${formatter.formatShortFileSize(requireContext(), peerStats.rxBytes())} · " +
+                            "Envoyé : ${formatter.formatShortFileSize(requireContext(), peerStats.txBytes())}\\n" +
+                            "Dernier échange : $handshakeLabel"
+                    }
+                    peerView.layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                    peerDetails.addView(peerView)
+                }
                 currentBinding.nexusConnectionHandshake.text = if (latestHandshake == null)
                     "Dernier échange : en attente"
                 else
