@@ -7,7 +7,7 @@ Point d'entrée principaldu serveur.
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 
 from .database import (
@@ -346,3 +346,38 @@ def admin_payment_status(
             status_code=500,
             detail="Impossible de consulter le paiement",
         ) from exc
+
+
+# Stripe is deliberately limited to TEST secret keys by stripe_checkout.py.
+from .stripe_checkout import (
+    create_test_checkout,
+    process_verified_webhook,
+    StripeCheckoutError,
+)
+
+class StripeCheckoutCreate(BaseModel):
+    user_id: int = Field(gt=0)
+    plan_code: str = Field(min_length=1, max_length=50)
+
+
+@app.post("/admin/payments/stripe/test-checkout", status_code=status.HTTP_201_CREATED)
+def admin_create_stripe_test_checkout(
+    data: StripeCheckoutCreate,
+    admin=Depends(require_admin),
+):
+    try:
+        return create_test_checkout(data.user_id, data.plan_code)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except StripeCheckoutError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.post("/payments/stripe/webhook")
+async def stripe_test_webhook(request: Request):
+    payload = await request.body()
+    signature = request.headers.get("Stripe-Signature", "")
+    try:
+        return process_verified_webhook(payload, signature)
+    except StripeCheckoutError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
