@@ -218,7 +218,7 @@ class TunnelListFragment : BaseFragment() {
             }
             .start()
 
-        if (showStatus) refreshNexusConnectionStatus()
+        if (showStatus) viewLifecycleOwner.lifecycleScope.launch { refreshNexusConnectionStatus() }
     }
 
     private suspend fun refreshNexusConnectionStatus() {
@@ -257,10 +257,9 @@ class TunnelListFragment : BaseFragment() {
 
             if (currentBinding.nexusStatusPage.visibility == View.VISIBLE && connected) {
                 val stats = selected.getStatisticsAsync()
-                val formatter = android.text.format.Formatter
                 currentBinding.nexusConnectionTransfer.text =
-                    "Trafic reçu : ${formatter.formatShortFileSize(requireContext(), stats.totalRx())}\n" +
-                    "Trafic envoyé : ${formatter.formatShortFileSize(requireContext(), stats.totalTx())}"
+                    "Trafic reçu : ${android.text.format.Formatter.formatShortFileSize(requireContext(), stats.totalRx())}\n" +
+                    "Trafic envoyé : ${android.text.format.Formatter.formatShortFileSize(requireContext(), stats.totalTx())}"
 
                 val latestHandshake = stats.peers()
                     .mapNotNull { stats.peer(it)?.latestHandshakeEpochMillis() }
@@ -288,8 +287,8 @@ class TunnelListFragment : BaseFragment() {
                         setTextColor(Color.WHITE)
                         textSize = 13f
                         text = "Pair ${index + 1} · ${peerKey.toBase64().take(12)}…\n" +
-                            "Reçu : ${formatter.formatShortFileSize(requireContext(), peerStats.rxBytes())} · " +
-                            "Envoyé : ${formatter.formatShortFileSize(requireContext(), peerStats.txBytes())}\n" +
+                            "Reçu : ${android.text.format.Formatter.formatShortFileSize(requireContext(), peerStats.rxBytes())} · " +
+                            "Envoyé : ${android.text.format.Formatter.formatShortFileSize(requireContext(), peerStats.txBytes())}\n" +
                             "Dernier échange : $handshakeLabel"
                     }
                     peerView.layoutParams = ViewGroup.LayoutParams(
