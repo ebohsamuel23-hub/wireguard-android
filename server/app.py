@@ -144,6 +144,25 @@ def admin_update_user_status(
     admin=Depends(require_admin),
 ):
     try:
+        if data.active:
+            user = get_user(user_id)
+            if not user:
+                raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+            if not user.get("public_key"):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Impossible d'activer un compte sans clé WireGuard associée.",
+                )
+            try:
+                peer = get_peer(user["public_key"])
+            except (WireGuardError, WireGuardNotConfigured) as exc:
+                raise HTTPException(status_code=503, detail=str(exc)) from exc
+            if peer is None:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Impossible d'activer le compte : peer absent de WireGuard.",
+                )
+
         result = update_user_status(
             user_id=user_id,
             active=data.active,
