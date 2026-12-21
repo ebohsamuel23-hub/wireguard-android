@@ -23,7 +23,7 @@
             type="com.wireguard.android.databinding.ObservableKeyedArrayList&lt;String, ObservableTunnel&gt;" />
     </data>
 
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
+    <com.wireguard.android.widget.NexusSwipeCoordinatorLayout
         android:id="@+id/main_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -506,5 +506,5 @@
             android:nextFocusUp="@id/tunnel_list"
             app:srcCompat="@drawable/ic_action_add_white" />
 
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </com.wireguard.android.widget.NexusSwipeCoordinatorLayout>
 </layout>
