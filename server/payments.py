@@ -46,6 +46,13 @@ def get_payment_readiness():
             "api_integration": "not_implemented",
             "signature_verification": "not_implemented",
         },
+        "stripe": {
+            "enabled": False,
+            "mode": "test_only" if os.getenv("STRIPE_SECRET_KEY", "").startswith("sk_test_") else "disabled",
+            "credentials_present": bool(os.getenv("STRIPE_SECRET_KEY", "").startswith("sk_test_")),
+            "api_integration": "checkout_test_implemented",
+            "signature_verification": "webhook_hmac_implemented",
+        },
     }
     return {
         "real_payments_enabled": False,
