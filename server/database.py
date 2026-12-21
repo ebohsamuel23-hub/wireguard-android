@@ -165,7 +165,7 @@ def create_user(username, plan_id, duration_hours=None):
                     quota_bytes,
                     used_bytes
                 )
-                VALUES (?, ?, 1, ?, ?, ?, 0)
+                VALUES (?, ?, 0, ?, ?, ?, 0)
             """, (
                 username,
                 plan_id,
@@ -180,7 +180,8 @@ def create_user(username, plan_id, duration_hours=None):
                 "id": cursor.lastrowid,
                 "username": username,
                 "plan_id": plan_id,
-                "active": True,
+                "active": False,
+                "status": "pending_wireguard",
                 "expires_at": expires_at.isoformat(),
                 "quota_bytes": plan.quota,
                 "used_bytes": 0
@@ -296,17 +297,23 @@ def link_user_public_key(user_id, public_key, rx_bytes=None, tx_bytes=None):
 
     with get_connection() as db:
         try:
-            cursor = db.execute(
+            row = db.execute(
+                "SELECT public_key FROM users WHERE id = ?", (user_id,)
+            ).fetchone()
+            if row is None:
+                raise ValueError("Utilisateur introuvable")
+            if row["public_key"] and row["public_key"] != public_key:
+                raise ValueError("Ce compte possède déjà une autre clé WireGuard")
+            db.execute(
                 """UPDATE users
-                   SET public_key = ?, last_rx_bytes = ?, last_tx_bytes = ?
+                   SET public_key = ?, last_rx_bytes = ?, last_tx_bytes = ?,
+                       active = 1
                    WHERE id = ?""",
                 (public_key, rx_bytes, tx_bytes, user_id)
             )
             db.commit()
         except sqlite3.IntegrityError as exc:
             raise ValueError("Cette clé WireGuard est déjà associée à un compte") from exc
-        if cursor.rowcount == 0:
-            raise ValueError("Utilisateur introuvable")
     return get_user(user_id)
 
 
@@ -413,6 +420,7 @@ def update_user_status(user_id, active):
                 WHERE id = ?
                 AND expires_at > ?
                 AND used_bytes < quota_bytes
+                AND public_key IS NOT NULL
             """, (
                 user_id,
                 datetime.now(timezone.utc).isoformat()
