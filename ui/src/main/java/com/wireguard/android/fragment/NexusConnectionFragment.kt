@@ -85,6 +85,10 @@ class NexusConnectionFragment : BaseFragment() {
         return root
     }
 
+    override fun onSelectedTunnelChanged(oldTunnel: ObservableTunnel?, newTunnel: ObservableTunnel?) {
+        // This screen observes the active tunnel directly in refreshConnectionStatus().
+    }
+
     override fun onResume() {
         super.onResume()
         statusJob?.cancel()
