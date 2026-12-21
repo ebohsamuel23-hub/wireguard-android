@@ -21,6 +21,7 @@ import com.wireguard.android.databinding.TunnelDetailFragmentBinding
 import com.wireguard.android.databinding.TunnelDetailPeerBinding
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.util.QuantityFormatter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -82,7 +83,9 @@ class TunnelDetailFragment : BaseFragment(), MenuProvider {
                 try {
                     val config = newTunnel.getConfigAsync()
                     if (binding === currentBinding) currentBinding.config = config
-                } catch (_: Throwable) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
                     if (binding === currentBinding) currentBinding.config = null
                 }
             }
@@ -165,7 +168,9 @@ class TunnelDetailFragment : BaseFragment(), MenuProvider {
                     peer.latestHandshakeText.visibility = View.VISIBLE
                 }
             }
-        } catch (_: Throwable) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
             if (binding !== currentBinding) return
             currentBinding.connectionRxText.text = "Indisponible"
             currentBinding.connectionTxText.text = "Indisponible"
