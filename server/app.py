@@ -36,12 +36,28 @@ from .scheduler import (
     stop_scheduler,
 )
 
+def expire_and_disable_peers():
+    """Expirer les forfaits et retirer immédiatement leurs peers WireGuard."""
+    result = expire_due_plans()
+    removed = 0
+    failures = []
+    for public_key in result.get("public_keys", []):
+        try:
+            disable_peer(public_key)
+            removed += 1
+        except (WireGuardError, WireGuardNotConfigured, ValueError):
+            failures.append(public_key)
+    result["peers_disabled"] = removed
+    result["peer_disable_failures"] = len(failures)
+    return result
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialisation et arrêt du backend."""
 
     init_db()
-    expire_due_plans()
+    expire_and_disable_peers()
 
     await start_scheduler()
 
@@ -92,7 +108,7 @@ def health():
 
 @app.get("/admin/dashboard")
 def admin_dashboard(admin=Depends(require_admin)):
-    expire_due_plans()
+    expire_and_disable_peers()
 
     try:
         return dashboard_stats()
@@ -105,7 +121,7 @@ def admin_dashboard(admin=Depends(require_admin)):
 
 @app.get("/admin/users")
 def admin_users(admin=Depends(require_admin)):
-    expire_due_plans()
+    expire_and_disable_peers()
 
     try:
         return get_users()
@@ -250,15 +266,7 @@ def admin_link_wireguard_peer(
 @app.post("/admin/maintenance/expire")
 def admin_expire_plans(admin=Depends(require_admin)):
     try:
-        result = expire_due_plans()
-        removed = 0
-        for public_key in result.pop("public_keys", []):
-            try:
-                disable_peer(public_key)
-                removed += 1
-            except (WireGuardError, WireGuardNotConfigured):
-                pass
-        result["peers_disabled"] = removed
+        result = expire_and_disable_peers()
 
         return {
             "success": True,
