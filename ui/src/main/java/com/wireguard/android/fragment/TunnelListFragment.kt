@@ -27,6 +27,7 @@ import com.google.zxing.qrcode.QRCodeReader
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.wireguard.android.Application
+import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.R
 import com.wireguard.android.activity.TunnelCreatorActivity
 import com.wireguard.android.databinding.ObservableKeyedRecyclerViewAdapter.RowConfigurationHandler
@@ -42,6 +43,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 /**
  * Fragment containing a list of known WireGuard tunnels. It allows creating and deleting tunnels.
@@ -51,6 +53,7 @@ class TunnelListFragment : BaseFragment() {
     private var actionMode: ActionMode? = null
     private var backPressedCallback: OnBackPressedCallback? = null
     private var binding: TunnelListFragmentBinding? = null
+    private var nexusConnectionPreviewJob: kotlinx.coroutines.Job? = null
     private val tunnelFileImportResultLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { data ->
         if (data == null) return@registerForActivityResult
         val activity = activity ?: return@registerForActivityResult
@@ -134,6 +137,34 @@ class TunnelListFragment : BaseFragment() {
         backPressedCallback?.isEnabled = false
 
         return binding?.root
+    }
+
+    override fun onResume() {
+        super.onResume()
+        nexusConnectionPreviewJob?.cancel()
+        nexusConnectionPreviewJob = viewLifecycleOwner.lifecycleScope.launch {
+            while (isResumed) {
+                val preview = binding?.nexusConnectionPreview ?: break
+                try {
+                    val activeTunnel = Application.getTunnelManager().getTunnels()
+                        .firstOrNull { it.state == Tunnel.State.UP }
+                    preview.text = if (activeTunnel != null) {
+                        "État de connexion : Connecté · ${activeTunnel.name}"
+                    } else {
+                        "État de connexion : Déconnecté"
+                    }
+                } catch (_: Throwable) {
+                    preview.text = "État de connexion : indisponible"
+                }
+                delay(1000)
+            }
+        }
+    }
+
+    override fun onPause() {
+        nexusConnectionPreviewJob?.cancel()
+        nexusConnectionPreviewJob = null
+        super.onPause()
     }
 
     override fun onDestroyView() {

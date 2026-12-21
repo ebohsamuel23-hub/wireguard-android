@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
@@ -17,6 +18,7 @@ import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import com.wireguard.android.R
 import com.wireguard.android.fragment.TunnelDetailFragment
+import com.wireguard.android.fragment.NexusConnectionFragment
 import com.wireguard.android.fragment.TunnelEditorFragment
 import com.wireguard.android.model.ObservableTunnel
 
@@ -29,6 +31,8 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     private var actionBar: ActionBar? = null
     private var isTwoPaneLayout = false
     private var backPressedCallback: OnBackPressedCallback? = null
+    private var swipeStartX = 0f
+    private var swipeStartY = 0f
 
     private fun handleBackPressed() {
         val backStackEntries = supportFragmentManager.backStackEntryCount
@@ -63,6 +67,44 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         supportFragmentManager.addOnBackStackChangedListener(this)
         backPressedCallback = onBackPressedDispatcher.addCallback(this) { handleBackPressed() }
         onBackStackChanged()
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (!isTwoPaneLayout) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    swipeStartX = event.x
+                    swipeStartY = event.y
+                }
+                MotionEvent.ACTION_UP -> {
+                    val deltaX = event.x - swipeStartX
+                    val deltaY = event.y - swipeStartY
+                    if (kotlin.math.abs(deltaX) > 100f &&
+                        kotlin.math.abs(deltaX) > kotlin.math.abs(deltaY) * 1.4f
+                    ) {
+                        val current = supportFragmentManager.findFragmentById(R.id.list_detail_container)
+                        if (deltaX < 0 &&
+                            current is com.wireguard.android.fragment.TunnelListFragment &&
+                            supportFragmentManager.backStackEntryCount == 0
+                        ) {
+                            supportFragmentManager.commit {
+                                replace(R.id.list_detail_container, NexusConnectionFragment())
+                                setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                                addToBackStack("nexus_connection")
+                            }
+                            return true
+                        }
+                        if (deltaX > 0 && current is NexusConnectionFragment &&
+                            supportFragmentManager.backStackEntryCount > 0
+                        ) {
+                            supportFragmentManager.popBackStack()
+                            return true
+                        }
+                    }
+                }
+            }
+        }
+        return super.dispatchTouchEvent(event)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
