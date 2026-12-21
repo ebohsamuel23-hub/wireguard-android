@@ -241,8 +241,6 @@ class TunnelListFragment : BaseFragment() {
                 currentBinding.nexusConnectionTunnel.text = "Serveur : aucun"
                 currentBinding.nexusConnectionTransfer.text = "Trafic reçu : —\nTrafic envoyé : —"
                 currentBinding.nexusConnectionHandshake.text = "Dernier échange : —"
-                currentBinding.nexusConnectionPeers.text = "Pairs WireGuard : —"
-                currentBinding.nexusConnectionPeerDetails.removeAllViews()
                 currentBinding.nexusConnectionPeers.text = "Pairs WireGuard : 0"
                 currentBinding.nexusConnectionPeerDetails.removeAllViews()
                 return
