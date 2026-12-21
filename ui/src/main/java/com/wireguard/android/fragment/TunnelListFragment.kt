@@ -230,7 +230,7 @@ class TunnelListFragment : BaseFragment() {
             val connected = active != null
 
             currentBinding.nexusMainConnectionStatus.text =
-                if (connected) "● Connecté" else "● Déconnecté"
+                if (connected) "● VPN connecté" else "● VPN déconnecté"
             currentBinding.nexusMainConnectionStatus.setTextColor(
                 if (connected) Color.rgb(73, 210, 166) else Color.rgb(166, 181, 202)
             )
@@ -241,6 +241,8 @@ class TunnelListFragment : BaseFragment() {
                 currentBinding.nexusConnectionTunnel.text = "Serveur : aucun"
                 currentBinding.nexusConnectionTransfer.text = "Trafic reçu : —\nTrafic envoyé : —"
                 currentBinding.nexusConnectionHandshake.text = "Dernier échange : —"
+                currentBinding.nexusConnectionPeers.text = "Pairs WireGuard : —"
+                currentBinding.nexusConnectionPeers.text = "Pairs WireGuard : 0"
                 return
             }
 
@@ -262,6 +264,7 @@ class TunnelListFragment : BaseFragment() {
                     .mapNotNull { stats.peer(it)?.latestHandshakeEpochMillis() }
                     .filter { it > 0L }
                     .maxOrNull()
+                currentBinding.nexusConnectionPeers.text = "Pairs WireGuard : ${stats.peers().size}"
                 currentBinding.nexusConnectionHandshake.text = if (latestHandshake == null)
                     "Dernier échange : en attente"
                 else

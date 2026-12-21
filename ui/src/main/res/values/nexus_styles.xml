@@ -12,15 +12,18 @@
         <item name="android:layout_marginEnd">2dp</item>
     </style>
     <style name="NexusPrice">
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textSize">20sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">#43C7FF</item>
     </style>
     <style name="NexusInfo">
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">#C4D2E8</item>
     </style>
     <style name="NexusButton">
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:background">@drawable/nexus_button_bg</item>
         <item name="android:textColor">#071323</item>
         <item name="android:textStyle">bold</item>
