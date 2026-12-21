@@ -95,8 +95,7 @@
                             android:layout_marginTop="4dp"
                             android:text="Ta connexion, sécurisée."
                             android:textColor="#E5F4FF"
-                            android:textSize="14sp"
-                            android:fontFamily="sans-serif" />
+                            android:textSize="14sp" />
                     </LinearLayout>
                 </LinearLayout>
 
