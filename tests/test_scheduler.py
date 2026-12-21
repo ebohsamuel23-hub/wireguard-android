@@ -89,5 +89,52 @@ class SchedulerUsageTests(unittest.TestCase):
         disable.assert_not_called()
 
 
+    def test_scheduler_disables_peer_when_plan_duration_expires(self):
+        from datetime import datetime, timedelta, timezone
+
+        public_key = "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD="
+        user = self._create_linked_user(
+            "expiry001", public_key, rx=0, tx=0, quota=100
+        )
+        expired_at = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+        with database.get_connection() as db:
+            db.execute(
+                "UPDATE users SET expires_at = ? WHERE id = ?",
+                (expired_at, user["id"]),
+            )
+
+        with patch.object(scheduler, "get_peers", return_value=[]), \
+             patch.object(scheduler, "disable_peer") as disable:
+            result = scheduler.run_expiration_check()
+
+        saved = database.get_user(user["id"])
+        self.assertEqual(result["expired_users"], 1)
+        self.assertFalse(saved["active"])
+        self.assertEqual(result["peers_disabled"], 1)
+        disable.assert_called_once_with(public_key)
+
+    def test_scheduler_retries_removal_for_an_already_inactive_peer(self):
+        public_key = "EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE="
+        user = self._create_linked_user(
+            "expiry002", public_key, rx=0, tx=0, quota=100
+        )
+        with database.get_connection() as db:
+            db.execute(
+                "UPDATE users SET active = 0 WHERE id = ?",
+                (user["id"],),
+            )
+
+        with patch.object(scheduler, "get_peers", return_value=[{
+            "public_key": public_key,
+            "transfer_rx": 0,
+            "transfer_tx": 0,
+        }]), patch.object(scheduler, "disable_peer") as disable:
+            result = scheduler.run_expiration_check()
+
+        self.assertFalse(database.get_user(user["id"])["active"])
+        self.assertEqual(result["peers_disabled"], 1)
+        disable.assert_called_once_with(public_key)
+
+
 if __name__ == "__main__":
     unittest.main()
