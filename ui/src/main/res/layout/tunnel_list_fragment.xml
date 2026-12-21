@@ -67,23 +67,35 @@
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
-                        <TextView android:fontFamily="sans-serif"
+                                                <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:letterSpacing="0.06"
-                            android:text="NEXUS"
-                            android:textColor="#FFFFFF"
-                            android:textSize="30sp"
-                            android:textStyle="bold"
-                            android:fontFamily="sans-serif-black" />
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:letterSpacing="0.06"
+                                android:text="NEX"
+                                android:textColor="#FFFFFF"
+                                android:textSize="30sp"
+                                android:textStyle="bold"
+                                android:fontFamily="sans-serif-black" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="US"
+                                android:textColor="#43D5FF"
+                                android:textSize="30sp"
+                                android:textStyle="bold"
+                                android:fontFamily="sans-serif-black" />
+                        </LinearLayout>
                         <TextView android:fontFamily="sans-serif"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="Ta connexion, sécurisée."
                             android:textColor="#E5F4FF"
-                            android:textSize="14sp"
-                            android:fontFamily="sans-serif" />
+                            android:textSize="14sp" />
                     </LinearLayout>
                 </LinearLayout>
 

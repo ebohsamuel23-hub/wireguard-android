@@ -302,6 +302,8 @@ class TunnelListFragment : BaseFragment() {
             } else {
                 currentBinding.nexusConnectionTransfer.text = "Trafic reçu : —\nTrafic envoyé : —"
                 currentBinding.nexusConnectionHandshake.text = "Dernier échange : —"
+                currentBinding.nexusConnectionPeers.text = "Pairs WireGuard : —"
+                currentBinding.nexusConnectionPeerDetails.removeAllViews()
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
