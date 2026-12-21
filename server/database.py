@@ -57,6 +57,12 @@ def init_db():
                 ADD COLUMN public_key TEXT
             """)
 
+        # Un ancien compte actif sans clé ne peut pas être un client VPN valide.
+        db.execute("""
+            UPDATE users SET active = 0
+            WHERE active = 1 AND public_key IS NULL
+        """)
+
         # Compteurs WireGuard persistants pour calculer les deltas entre sondages.
         user_columns = {
             row["name"]
@@ -304,13 +310,18 @@ def link_user_public_key(user_id, public_key, rx_bytes=None, tx_bytes=None):
                 raise ValueError("Utilisateur introuvable")
             if row["public_key"] and row["public_key"] != public_key:
                 raise ValueError("Ce compte possède déjà une autre clé WireGuard")
-            db.execute(
+            cursor = db.execute(
                 """UPDATE users
                    SET public_key = ?, last_rx_bytes = ?, last_tx_bytes = ?,
                        active = 1
-                   WHERE id = ?""",
-                (public_key, rx_bytes, tx_bytes, user_id)
+                   WHERE id = ?
+                     AND expires_at > ?
+                     AND used_bytes < quota_bytes""",
+                (public_key, rx_bytes, tx_bytes, user_id,
+                 datetime.now(timezone.utc).isoformat())
             )
+            if cursor.rowcount == 0:
+                raise ValueError("Le forfait est expiré ou son quota est épuisé")
             db.commit()
         except sqlite3.IntegrityError as exc:
             raise ValueError("Cette clé WireGuard est déjà associée à un compte") from exc
