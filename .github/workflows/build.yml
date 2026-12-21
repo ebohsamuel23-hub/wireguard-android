@@ -2,7 +2,7 @@ name: Build APK
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [master, nexus-ui-pages]
 jobs:
   build:
     runs-on: ubuntu-latest
