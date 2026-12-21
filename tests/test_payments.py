@@ -88,3 +88,27 @@ class PaymentSafetyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StripeSignatureTests(unittest.TestCase):
+    def test_signature_verification_accepts_valid_hmac_and_rejects_forgery(self):
+        import hashlib
+        import hmac
+        import time
+        from server.stripe_checkout import _verify_signature, StripeCheckoutError
+        payload = b'{"type":"checkout.session.completed"}'
+        secret = "whsec_test_example"
+        timestamp = int(time.time())
+        digest = hmac.new(
+            secret.encode(), str(timestamp).encode() + b"." + payload,
+            hashlib.sha256,
+        ).hexdigest()
+        _verify_signature(payload, f"t={timestamp},v1={digest}", secret)
+        with self.assertRaises(StripeCheckoutError):
+            _verify_signature(payload, f"t={timestamp},v1=invalid", secret)
+
+    def test_live_secret_key_is_rejected(self):
+        from server.stripe_checkout import _settings, StripeCheckoutError
+        with patch.dict("os.environ", {"STRIPE_SECRET_KEY": "sk_live_not_allowed"}, clear=True):
+            with self.assertRaises(StripeCheckoutError):
+                _settings()
