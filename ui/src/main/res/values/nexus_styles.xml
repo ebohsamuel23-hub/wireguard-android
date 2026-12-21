@@ -3,7 +3,7 @@
     <style name="NexusRow">
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:background">@drawable/nexus_row_bg</item>
+        <item name="android:background">@drawable/nexus_plan_glass_bg</item>
         <item name="android:elevation">3dp</item>
         <item name="android:padding">17dp</item>
         <item name="android:minHeight">68dp</item>
