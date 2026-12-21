@@ -10,7 +10,6 @@ import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -51,7 +50,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
-import kotlin.math.abs
 
 /**
  * Fragment containing a list of known WireGuard tunnels. It allows creating and deleting tunnels.
@@ -92,8 +90,6 @@ class TunnelListFragment : BaseFragment() {
     }
 
     private val snackbarUpdateShower = SnackbarUpdateShower(this)
-    private var swipeStartX = 0f
-    private var swipeStartY = 0f
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -149,42 +145,17 @@ class TunnelListFragment : BaseFragment() {
             executePendingBindings()
             snackbarUpdateShower.attach(mainContainer, createFab)
             setupNexusPlans(root, this@TunnelListFragment)
-            installNexusSwipeHandlers(root)
+            mainContainer.onSwipeLeft = {
+                if (nexusMainPage.visibility == View.VISIBLE) switchNexusPage(showStatus = true)
+            }
+            mainContainer.onSwipeRight = {
+                if (nexusStatusPage.visibility == View.VISIBLE) switchNexusPage(showStatus = false)
+            }
         }
         backPressedCallback = requireActivity().onBackPressedDispatcher.addCallback(this) { actionMode?.finish() }
         backPressedCallback?.isEnabled = false
 
         return binding?.root
-    }
-
-    private fun installNexusSwipeHandlers(view: View) {
-        view.setOnTouchListener { _, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    swipeStartX = event.x
-                    swipeStartY = event.y
-                }
-                MotionEvent.ACTION_UP -> {
-                    val dx = event.x - swipeStartX
-                    val dy = event.y - swipeStartY
-                    val threshold = (24f * resources.displayMetrics.density).coerceAtLeast(72f)
-                    if (abs(dx) > threshold && abs(dx) > abs(dy) * 1.35f) {
-                        val currentBinding = binding
-                        if (currentBinding != null) {
-                            if (dx < 0f && currentBinding.nexusMainPage.visibility == View.VISIBLE) {
-                                switchNexusPage(showStatus = true)
-                            } else if (dx > 0f && currentBinding.nexusStatusPage.visibility == View.VISIBLE) {
-                                switchNexusPage(showStatus = false)
-                            }
-                        }
-                    }
-                }
-            }
-            false
-        }
-        if (view is ViewGroup) {
-            for (index in 0 until view.childCount) installNexusSwipeHandlers(view.getChildAt(index))
-        }
     }
 
     private fun switchNexusPage(showStatus: Boolean) {
