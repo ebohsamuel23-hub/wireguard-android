@@ -58,7 +58,7 @@ class DatabaseQuotaTests(unittest.TestCase):
 
     def test_wireguard_counter_reset_counts_new_counter(self):
         user = database.create_user("client004", "24h_50")
-        public_key = "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD="
+        public_key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
         database.link_user_public_key(user["id"], public_key, 100, 200)
         result = database.record_peer_usage(public_key, 7, 9)
         self.assertEqual(result["bytes_added"], 16)
