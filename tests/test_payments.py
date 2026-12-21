@@ -35,6 +35,20 @@ class PaymentSafetyTests(unittest.TestCase):
         )
         self.assertFalse(database.get_user(self.user["id"])["active"])
 
+    def test_readiness_never_enables_real_payments_from_callback_secret_alone(self):
+        with patch.dict("os.environ", {
+            "MTN_MOMO_CALLBACK_SECRET": "test-secret",
+            "ORANGE_MONEY_CALLBACK_SECRET": "test-secret",
+        }):
+            readiness = payments.get_payment_readiness()
+
+        self.assertFalse(readiness["real_payments_enabled"])
+        for provider in readiness["providers"].values():
+            self.assertFalse(provider["enabled"])
+            self.assertEqual(provider["mode"], "disabled")
+            self.assertEqual(provider["api_integration"], "not_implemented")
+            self.assertEqual(provider["signature_verification"], "not_implemented")
+
     def test_wrong_amount_is_rejected(self):
         with self.assertRaises(ValueError):
             payments.create_payment_request(

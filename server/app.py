@@ -266,6 +266,7 @@ from .payments import (
     create_payment_request,
     get_payment_status,
     PaymentError,
+    get_payment_readiness,
 )
 from .database import get_payments
 
@@ -276,6 +277,12 @@ class PaymentCreate(BaseModel):
     provider: str
     phone_number: str = Field(min_length=6, max_length=20)
     plan_code: str = Field(min_length=1, max_length=50)
+
+
+@app.get("/admin/payments/readiness")
+def admin_payment_readiness(admin=Depends(require_admin)):
+    """État réel des intégrations, sans exposer les secrets."""
+    return get_payment_readiness()
 
 
 @app.get("/admin/payments")
