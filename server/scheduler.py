@@ -47,7 +47,14 @@ def run_expiration_check():
         logger.exception("Lecture des compteurs WireGuard impossible.")
         return result
 
-    for user in get_linked_users():
+    try:
+        linked_users = get_linked_users()
+    except Exception:
+        logger.exception("Impossible de charger les comptes liés à WireGuard.")
+        result["database_error"] = True
+        return result
+
+    for user in linked_users:
         peer = peers.get(user["public_key"])
         if peer is None:
             # Ne pas désactiver un compte simplement parce que le peer est absent.
@@ -74,14 +81,20 @@ def run_expiration_check():
 
 
 async def scheduler_loop():
+    """Une erreur isolée ne doit pas arrêter définitivement la surveillance."""
     while _running:
-        await asyncio.to_thread(run_expiration_check)
+        try:
+            await asyncio.to_thread(run_expiration_check)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("Erreur inattendue dans le moniteur NEXUS.")
         await asyncio.sleep(CHECK_INTERVAL)
 
 
 async def start_scheduler():
     global _scheduler_task, _running
-    if _running:
+    if _running and _scheduler_task is not None and not _scheduler_task.done():
         return
     _running = True
     _scheduler_task = asyncio.create_task(scheduler_loop())
