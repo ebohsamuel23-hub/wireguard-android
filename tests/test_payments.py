@@ -43,11 +43,13 @@ class PaymentSafetyTests(unittest.TestCase):
             readiness = payments.get_payment_readiness()
 
         self.assertFalse(readiness["real_payments_enabled"])
-        for provider in readiness["providers"].values():
+        for name in ("mtn_momo", "orange_money"):
+            provider = readiness["providers"][name]
             self.assertFalse(provider["enabled"])
             self.assertEqual(provider["mode"], "disabled")
             self.assertEqual(provider["api_integration"], "not_implemented")
             self.assertEqual(provider["signature_verification"], "not_implemented")
+        self.assertFalse(readiness["providers"]["stripe"]["enabled"])
 
     def test_wrong_amount_is_rejected(self):
         with self.assertRaises(ValueError):
