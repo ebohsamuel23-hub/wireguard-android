@@ -6,6 +6,7 @@ package com.wireguard.android.fragment
 
 import android.content.Intent
 import android.content.res.Resources
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -16,13 +17,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
+import android.view.animation.DecelerateInterpolator
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import com.google.zxing.qrcode.QRCodeReader
 import com.journeyapps.barcodescanner.ScanContract
@@ -42,7 +46,11 @@ import com.wireguard.android.widget.MultiselectableRelativeLayout
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.text.DateFormat
+import java.util.Date
 import kotlin.math.abs
 
 /**
@@ -95,6 +103,14 @@ class TunnelListFragment : BaseFragment() {
                 for (i in checkedItems) actionModeListener.setItemChecked(i, true)
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    refreshNexusConnectionStatus()
+                    delay(1500)
+                }
+            }
+        }
     }
 
     override fun onCreateView(
@@ -134,7 +150,6 @@ class TunnelListFragment : BaseFragment() {
             snackbarUpdateShower.attach(mainContainer, createFab)
             setupNexusPlans(root, this@TunnelListFragment)
             installNexusSwipeHandlers(root)
-            refreshNexusConnectionStatus()
         }
         backPressedCallback = requireActivity().onBackPressedDispatcher.addCallback(this) { actionMode?.finish() }
         backPressedCallback?.isEnabled = false
@@ -152,16 +167,14 @@ class TunnelListFragment : BaseFragment() {
                 MotionEvent.ACTION_UP -> {
                     val dx = event.x - swipeStartX
                     val dy = event.y - swipeStartY
-                    if (abs(dx) > 90f && abs(dx) > abs(dy) * 1.4f) {
+                    val threshold = (24f * resources.displayMetrics.density).coerceAtLeast(72f)
+                    if (abs(dx) > threshold && abs(dx) > abs(dy) * 1.35f) {
                         val currentBinding = binding
                         if (currentBinding != null) {
-                            if (dx < 0f && currentBinding.nexusStatusPage.visibility != View.VISIBLE) {
-                                currentBinding.nexusMainPage.visibility = View.GONE
-                                currentBinding.nexusStatusPage.visibility = View.VISIBLE
-                                refreshNexusConnectionStatus()
+                            if (dx < 0f && currentBinding.nexusMainPage.visibility == View.VISIBLE) {
+                                switchNexusPage(showStatus = true)
                             } else if (dx > 0f && currentBinding.nexusStatusPage.visibility == View.VISIBLE) {
-                                currentBinding.nexusStatusPage.visibility = View.GONE
-                                currentBinding.nexusMainPage.visibility = View.VISIBLE
+                                switchNexusPage(showStatus = false)
                             }
                         }
                     }
@@ -174,26 +187,94 @@ class TunnelListFragment : BaseFragment() {
         }
     }
 
-    private fun refreshNexusConnectionStatus() {
+    private fun switchNexusPage(showStatus: Boolean) {
         val currentBinding = binding ?: return
-        lifecycleScope.launch {
+        val outgoing = if (showStatus) currentBinding.nexusMainPage else currentBinding.nexusStatusPage
+        val incoming = if (showStatus) currentBinding.nexusStatusPage else currentBinding.nexusMainPage
+        if (incoming.visibility == View.VISIBLE) return
+
+        val width = currentBinding.root.width.toFloat().coerceAtLeast(1f)
+        val direction = if (showStatus) 1f else -1f
+        incoming.animate().cancel()
+        outgoing.animate().cancel()
+        incoming.visibility = View.VISIBLE
+        incoming.translationX = width * 0.16f * direction
+        incoming.alpha = 0f
+        incoming.animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(260L)
+            .setInterpolator(DecelerateInterpolator())
+            .start()
+        outgoing.animate()
+            .translationX(-width * 0.10f * direction)
+            .alpha(0f)
+            .setDuration(220L)
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction {
+                outgoing.visibility = View.GONE
+                outgoing.translationX = 0f
+                outgoing.alpha = 1f
+            }
+            .start()
+
+        if (showStatus) refreshNexusConnectionStatus()
+    }
+
+    private suspend fun refreshNexusConnectionStatus() {
+        val currentBinding = binding ?: return
+        try {
             val tunnels = Application.getTunnelManager().getTunnels()
             val active = tunnels.firstOrNull { it.state == com.wireguard.android.backend.Tunnel.State.UP }
-            val selected = active ?: selectedTunnel
+            val selected = active ?: selectedTunnel ?: tunnels.firstOrNull()
+            val connected = active != null
+
+            currentBinding.nexusMainConnectionStatus.text =
+                if (connected) "● Connecté" else "● Déconnecté"
+            currentBinding.nexusMainConnectionStatus.setTextColor(
+                if (connected) Color.rgb(73, 210, 166) else Color.rgb(166, 181, 202)
+            )
+
             if (selected == null) {
                 currentBinding.nexusConnectionState.text = "Déconnecté"
-                currentBinding.nexusConnectionDetail.text = "Aucun tunnel actif. Ajoute ou sélectionne un serveur pour commencer."
+                currentBinding.nexusConnectionDetail.text = "Aucun tunnel disponible. Ajoute un serveur pour commencer."
                 currentBinding.nexusConnectionTunnel.text = "Serveur : aucun"
-                currentBinding.nexusConnectionTransfer.text = "Trafic : —"
-            } else {
-                val connected = selected.state == com.wireguard.android.backend.Tunnel.State.UP
-                currentBinding.nexusConnectionState.text = if (connected) "Connecté" else "Déconnecté"
-                currentBinding.nexusConnectionDetail.text = if (connected) "Le tunnel WireGuard est actif." else "Le tunnel est prêt mais n'est pas connecté."
-                currentBinding.nexusConnectionTunnel.text = "Serveur : ${selected.name}"
-                val stats = try { selected.getStatisticsAsync() } catch (_: Throwable) { null }
-                currentBinding.nexusConnectionTransfer.text = if (stats == null) "Trafic : indisponible" else
-                    "Trafic reçu : ${android.text.format.Formatter.formatShortFileSize(requireContext(), stats.totalRx())}\nTrafic envoyé : ${android.text.format.Formatter.formatShortFileSize(requireContext(), stats.totalTx())}"
+                currentBinding.nexusConnectionTransfer.text = "Trafic reçu : —\nTrafic envoyé : —"
+                currentBinding.nexusConnectionHandshake.text = "Dernier échange : —"
+                return
             }
+
+            currentBinding.nexusConnectionState.text = if (connected) "Connecté" else "Déconnecté"
+            currentBinding.nexusConnectionDetail.text = if (connected)
+                "Le tunnel WireGuard est actif et protège le trafic configuré."
+            else
+                "Le tunnel est configuré, mais aucune connexion WireGuard n'est active."
+            currentBinding.nexusConnectionTunnel.text = "Serveur : \${selected.name}"
+
+            if (currentBinding.nexusStatusPage.visibility == View.VISIBLE && connected) {
+                val stats = selected.getStatisticsAsync()
+                val formatter = android.text.format.Formatter
+                currentBinding.nexusConnectionTransfer.text =
+                    "Trafic reçu : \${formatter.formatShortFileSize(requireContext(), stats.totalRx())}\n" +
+                    "Trafic envoyé : \${formatter.formatShortFileSize(requireContext(), stats.totalTx())}"
+
+                val latestHandshake = stats.peers()
+                    .mapNotNull { stats.peer(it)?.latestHandshakeEpochMillis() }
+                    .filter { it > 0L }
+                    .maxOrNull()
+                currentBinding.nexusConnectionHandshake.text = if (latestHandshake == null)
+                    "Dernier échange : en attente"
+                else
+                    "Dernier échange : \${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(latestHandshake))}"
+            } else {
+                currentBinding.nexusConnectionTransfer.text = "Trafic reçu : —\nTrafic envoyé : —"
+                currentBinding.nexusConnectionHandshake.text = "Dernier échange : —"
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Unable to refresh Nexus connection status", e)
+            currentBinding.nexusConnectionDetail.text = "Impossible de récupérer les informations du tunnel."
         }
     }
 
