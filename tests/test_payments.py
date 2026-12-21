@@ -114,3 +114,42 @@ class StripeSignatureTests(unittest.TestCase):
         with patch.dict("os.environ", {"STRIPE_SECRET_KEY": "sk_live_not_allowed"}, clear=True):
             with self.assertRaises(StripeCheckoutError):
                 _settings()
+
+
+    def test_checkout_creates_test_session_for_350_xaf_plan(self):
+        import json
+        import os
+        import urllib.parse
+        from unittest.mock import Mock
+        from server import stripe_checkout
+
+        class FakeResponse:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return json.dumps({
+                    "id": "cs_test_nexus",
+                    "url": "https://checkout.stripe.com/test-session",
+                }).encode()
+
+        env = {
+            "STRIPE_SECRET_KEY": "sk_test_unit_test",
+            "STRIPE_WEBHOOK_SECRET": "whsec_unit_test",
+            "STRIPE_SUCCESS_URL": "https://nexus.example/success",
+            "STRIPE_CANCEL_URL": "https://nexus.example/cancel",
+        }
+        with patch.dict(os.environ, env, clear=True), \
+             patch.object(stripe_checkout, "get_user", return_value={"id": 7}), \
+             patch.object(stripe_checkout, "record_payment") as record, \
+             patch.object(stripe_checkout.urllib.request, "urlopen", return_value=FakeResponse()) as opener:
+            result = stripe_checkout.create_test_checkout(7, "30j_350")
+
+        self.assertEqual(result["amount"], 350)
+        self.assertEqual(result["currency"], "XAF")
+        self.assertEqual(result["status"], "pending")
+        record.assert_called_once()
+        fields = urllib.parse.parse_qs(opener.call_args.args[0].data.decode())
+        self.assertEqual(fields["line_items[0][price_data][currency]"], ["xaf"])
+        self.assertEqual(fields["line_items[0][price_data][unit_amount]"], ["350"])
