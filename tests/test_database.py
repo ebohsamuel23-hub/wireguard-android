@@ -95,5 +95,37 @@ class DatabaseQuotaTests(unittest.TestCase):
                 user["id"], "HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH=", 0, 0
             )
 
+
+    def test_expired_plan_cannot_be_reactivated(self):
+        user = database.create_user("expiry_guard1", "24h_50")
+        public_key = "JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ="
+        database.link_user_public_key(user["id"], public_key, 0, 0)
+        past = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+        with database.get_connection() as db:
+            db.execute(
+                "UPDATE users SET expires_at = ?, active = 0 WHERE id = ?",
+                (past, user["id"]),
+            )
+
+        self.assertFalse(database.update_user_status(user["id"], True))
+        with self.assertRaisesRegex(ValueError, "expiré"):
+            database.link_user_public_key(user["id"], public_key, 0, 0)
+        self.assertFalse(database.get_user(user["id"])["active"])
+
+    def test_exhausted_quota_cannot_be_reactivated(self):
+        user = database.create_user("expiry_guard2", "24h_50")
+        public_key = "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK="
+        database.link_user_public_key(user["id"], public_key, 0, 0)
+        with database.get_connection() as db:
+            db.execute(
+                "UPDATE users SET quota_bytes = 1, used_bytes = 1, active = 0 WHERE id = ?",
+                (user["id"],),
+            )
+
+        self.assertFalse(database.update_user_status(user["id"], True))
+        with self.assertRaisesRegex(ValueError, "quota"):
+            database.link_user_public_key(user["id"], public_key, 0, 0)
+        self.assertFalse(database.get_user(user["id"])["active"])
+
 if __name__ == "__main__":
     unittest.main()
