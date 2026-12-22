@@ -1,0 +1,57 @@
+name: Publish NEXUS install APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nexus-install-apk
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Build installable debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :ui:assembleDebug --stacktrace
+
+      - name: Prepare direct-download APK
+        run: |
+          mkdir -p release
+          APK="$(find ui/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          cp "$APK" release/NEXUS-debug.apk
+          sha256sum release/NEXUS-debug.apk > release/SHA256SUMS.txt
+
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nexus-install-test
+          name: NEXUS — installation de test
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: |
+            release/NEXUS-debug.apk
+            release/SHA256SUMS.txt
