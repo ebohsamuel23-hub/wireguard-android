@@ -1,26 +1,24 @@
-name: Publish NEXUS installable APK
+name: Build and publish signed NEXUS production APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [master]
 
 permissions:
   contents: write
 
 concurrency:
-  group: nexus-install-apk
+  group: nexus-production-apk
   cancel-in-progress: false
 
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
-      - name: Checkout exact commit that triggered this build
+      - name: Checkout latest master commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: master
           submodules: recursive
 
       - name: Set up Java
@@ -34,32 +32,77 @@ jobs:
         with:
           go-version: stable
 
-      - name: Build installable Android APK
+      - name: Require production signing credentials
+        env:
+          NEXUS_KEYSTORE_BASE64: ${{ secrets.NEXUS_KEYSTORE_BASE64 }}
+          NEXUS_STORE_PASSWORD: ${{ secrets.NEXUS_STORE_PASSWORD }}
+          NEXUS_KEY_ALIAS: ${{ secrets.NEXUS_KEY_ALIAS }}
+          NEXUS_KEY_PASSWORD: ${{ secrets.NEXUS_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          chmod +x gradlew
-          ./gradlew :ui:assembleDebug --stacktrace
+          for name in NEXUS_KEYSTORE_BASE64 NEXUS_STORE_PASSWORD NEXUS_KEY_ALIAS NEXUS_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          mkdir -p "$RUNNER_TEMP/nexus-signing"
+          printf '%s' "$NEXUS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
+          test -s "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
+          chmod 600 "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
 
-      - name: Verify and prepare APK
+      - name: Build signed RELEASE APK
+        env:
+          NEXUS_KEYSTORE_BASE64: ${{ secrets.NEXUS_KEYSTORE_BASE64 }}
+          NEXUS_STORE_PASSWORD: ${{ secrets.NEXUS_STORE_PASSWORD }}
+          NEXUS_KEY_ALIAS: ${{ secrets.NEXUS_KEY_ALIAS }}
+          NEXUS_KEY_PASSWORD: ${{ secrets.NEXUS_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          mkdir -p release
-          APK="$(find ui/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | sort | head -n 1)"
+          printf '%s' "$NEXUS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
+          export NEXUS_KEYSTORE_PATH="$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
+          chmod +x gradlew
+          ./gradlew :ui:assembleRelease --stacktrace
+
+      - name: Verify signature, package and release build
+        run: |
+          set -euo pipefail
+          APK="$(find ui/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | sort | head -n 1)"
           test -n "$APK"
           test -s "$APK"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          AAPT="$BUILD_TOOLS/aapt"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/nexus-signature.txt"
+          "$AAPT" dump badging "$APK" | tee "$RUNNER_TEMP/nexus-badging.txt"
+          grep -Fq "package: name='com.nexus.vpn'" "$RUNNER_TEMP/nexus-badging.txt"
+          if grep -Fq "application-debuggable" "$RUNNER_TEMP/nexus-badging.txt"; then
+            echo "::error::Refusing to publish a debuggable APK"
+            exit 1
+          fi
+          mkdir -p release
           cp "$APK" release/NEXUS.apk
           sha256sum release/NEXUS.apk > release/SHA256SUMS.txt
-          echo "APK_SOURCE_COMMIT=$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-          echo "APK_SIZE_BYTES=$(stat -c%s release/NEXUS.apk)" >> "$GITHUB_STEP_SUMMARY"
-          cat release/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "Source commit: $GITHUB_SHA"
+            echo "Variant: RELEASE"
+            echo "Package: com.nexus.vpn"
+            echo "APK size: $(stat -c%s release/NEXUS.apk) bytes"
+            echo '### APK SHA-256'
+            cat release/SHA256SUMS.txt
+            echo '### Signing verification'
+            cat "$RUNNER_TEMP/nexus-signature.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publish direct-download APK
+      - name: Publish verified production APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nexus-android-latest
-          name: NEXUS Android — installable APK
+          target_commitish: master
+          name: NEXUS Android — production release
           prerelease: false
           make_latest: true
+          overwrite_files: true
           fail_on_unmatched_files: true
           files: |
             release/NEXUS.apk
