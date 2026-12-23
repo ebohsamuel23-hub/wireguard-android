@@ -1,4 +1,4 @@
-name: Publish NEXUS install APK
+name: Publish NEXUS installable APK
 
 on:
   workflow_dispatch:
@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Checkout latest NEXUS Android UI source
+      - name: Checkout exact commit that triggered this build
         uses: actions/checkout@v4
         with:
-          ref: nexus-ui-polish
+          ref: ${{ github.sha }}
           submodules: recursive
 
       - name: Set up Java
@@ -34,28 +34,33 @@ jobs:
         with:
           go-version: stable
 
-      - name: Build installable debug APK
+      - name: Build installable Android APK
         run: |
+          set -euo pipefail
           chmod +x gradlew
           ./gradlew :ui:assembleDebug --stacktrace
 
-      - name: Prepare direct-download APK
+      - name: Verify and prepare APK
         run: |
           set -euo pipefail
           mkdir -p release
-          APK="$(find ui/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          APK="$(find ui/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | sort | head -n 1)"
           test -n "$APK"
-          cp "$APK" release/NEXUS-debug.apk
-          sha256sum release/NEXUS-debug.apk > release/SHA256SUMS.txt
+          test -s "$APK"
+          cp "$APK" release/NEXUS.apk
+          sha256sum release/NEXUS.apk > release/SHA256SUMS.txt
+          echo "APK_SOURCE_COMMIT=$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK_SIZE_BYTES=$(stat -c%s release/NEXUS.apk)" >> "$GITHUB_STEP_SUMMARY"
+          cat release/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Publish direct APK download
+      - name: Publish direct-download APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: nexus-install-test
-          name: NEXUS — installation de test
-          prerelease: true
-          make_latest: false
+          tag_name: nexus-android-latest
+          name: NEXUS Android — installable APK
+          prerelease: false
+          make_latest: true
           fail_on_unmatched_files: true
           files: |
-            release/NEXUS-debug.apk
+            release/NEXUS.apk
             release/SHA256SUMS.txt
