@@ -1,0 +1,78 @@
+name: Deploy NEXUS download page
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "site/**"
+      - ".github/workflows/deploy-nexus-download.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: nexus-pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout website source
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          path: site-source
+
+      - name: Checkout NEXUS Android source
+        uses: actions/checkout@v4
+        with:
+          ref: nexus-ui-polish
+          path: android-source
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Build installable NEXUS test APK
+        working-directory: android-source
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew :ui:assembleDebug --stacktrace
+
+      - name: Assemble public download site
+        run: |
+          set -euo pipefail
+          mkdir -p public/downloads
+          cp site-source/site/index.html public/index.html
+          APK="$(find android-source/ui/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          cp "$APK" public/downloads/NEXUS-debug.apk
+          (cd public/downloads && sha256sum NEXUS-debug.apk > SHA256SUMS.txt)
+          cat > public/.nojekyll <<'EOF'
+          EOF
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy public NEXUS page
+        id: deployment
+        uses: actions/deploy-pages@v4
