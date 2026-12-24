@@ -6,15 +6,16 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M36,36 L72,72 M72,36 L36,72"
+        android:pathData="M34,74 L34,34 L74,74 L74,34"
         android:strokeWidth="9"
-        android:strokeLineCap="round">
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
         <aapt:attr name="android:strokeColor">
             <gradient
-                android:startX="36"
-                android:startY="36"
-                android:endX="72"
-                android:endY="72"
+                android:startX="34"
+                android:startY="34"
+                android:endX="74"
+                android:endY="74"
                 android:startColor="#3FA9F5"
                 android:endColor="#8E5CF7" />
         </aapt:attr>
