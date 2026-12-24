@@ -50,14 +50,40 @@ jobs:
           KEYSTORE_B64="$NEXUS_KEYSTORE_BASE64"
           KEYSTORE_B64="${KEYSTORE_B64#NEXUS_KEYSTORE_BASE64=}"
           KEYSTORE_B64="$(printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]')"
-          if ! printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"; then
-            echo "::error::NEXUS_KEYSTORE_BASE64 is not valid Base64. Store only the Base64-encoded keystore bytes as the secret value."
+          # Accept a value pasted with one pair of surrounding quotes and URL-safe Base64.
+          KEYSTORE_B64="${KEYSTORE_B64#\"}"
+          KEYSTORE_B64="${KEYSTORE_B64%\"}"
+          KEYSTORE_B64="${KEYSTORE_B64#\'}"
+          KEYSTORE_B64="${KEYSTORE_B64%\'}"
+          KEYSTORE_B64="$(printf '%s' "$KEYSTORE_B64" | tr '_-' '/+')"
+          case "$((${#KEYSTORE_B64} % 4))" in
+            2) KEYSTORE_B64="${KEYSTORE_B64}==" ;;
+            3) KEYSTORE_B64="${KEYSTORE_B64}=" ;;
+            1)
+              echo "::error::NEXUS_KEYSTORE_BASE64 has an impossible Base64 length. Its saved value is incomplete or contains extra characters."
+              exit 1
+              ;;
+          esac
+          if [[ ! "$KEYSTORE_B64" =~ ^[A-Za-z0-9+/]*={0,2}$ ]]; then
+            echo "::error::NEXUS_KEYSTORE_BASE64 contains characters outside Base64. Do not include a filename, label, or other text."
             exit 1
           fi
-          test -s "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
-          chmod 600 "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
-          keytool -list -keystore "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks" -storepass "$NEXUS_STORE_PASSWORD" -alias "$NEXUS_KEY_ALIAS" >/dev/null
+          KEYSTORE_FILE="$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
+          if ! printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_FILE"; then
+            echo "::error::NEXUS_KEYSTORE_BASE64 could not be decoded. The saved value may be incomplete; no secret content was printed."
+            exit 1
+          fi
+          if [ ! -s "$KEYSTORE_FILE" ]; then
+            echo "::error::The decoded keystore is empty."
+            exit 1
+          fi
+          chmod 600 "$KEYSTORE_FILE"
+          if ! keytool -list -keystore "$KEYSTORE_FILE" -storepass "$NEXUS_STORE_PASSWORD" -alias "$NEXUS_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::Keystore decoded, but its format, store password, or alias did not validate. The keystore was not replaced."
+            exit 1
+          fi
           echo "Production keystore decoded and alias/password verified."
+          echo "NEXUS_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
 
       - name: Build signed RELEASE APK
         env:
@@ -67,11 +93,7 @@ jobs:
           NEXUS_KEY_PASSWORD: ${{ secrets.NEXUS_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          KEYSTORE_B64="$NEXUS_KEYSTORE_BASE64"
-          KEYSTORE_B64="${KEYSTORE_B64#NEXUS_KEYSTORE_BASE64=}"
-          KEYSTORE_B64="$(printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]')"
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
-          export NEXUS_KEYSTORE_PATH="$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
+          test -s "$NEXUS_KEYSTORE_PATH"
           chmod +x gradlew
           ./gradlew :ui:assembleRelease --stacktrace
 
