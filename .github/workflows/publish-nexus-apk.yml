@@ -2,6 +2,12 @@ name: Build and publish signed NEXUS production APK
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publier publiquement la RELEASE vérifiée"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -128,6 +134,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish verified production APK
+        if: ${{ inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nexus-android-latest
