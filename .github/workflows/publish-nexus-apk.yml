@@ -47,9 +47,17 @@ jobs:
             fi
           done
           mkdir -p "$RUNNER_TEMP/nexus-signing"
-          printf '%s' "$NEXUS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
+          KEYSTORE_B64="$NEXUS_KEYSTORE_BASE64"
+          KEYSTORE_B64="${KEYSTORE_B64#NEXUS_KEYSTORE_BASE64=}"
+          KEYSTORE_B64="$(printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]')"
+          if ! printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"; then
+            echo "::error::NEXUS_KEYSTORE_BASE64 is not valid Base64. Store only the Base64-encoded keystore bytes as the secret value."
+            exit 1
+          fi
           test -s "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
           chmod 600 "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
+          keytool -list -keystore "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks" -storepass "$NEXUS_STORE_PASSWORD" -alias "$NEXUS_KEY_ALIAS" >/dev/null
+          echo "Production keystore decoded and alias/password verified."
 
       - name: Build signed RELEASE APK
         env:
@@ -59,7 +67,10 @@ jobs:
           NEXUS_KEY_PASSWORD: ${{ secrets.NEXUS_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          printf '%s' "$NEXUS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
+          KEYSTORE_B64="$NEXUS_KEYSTORE_BASE64"
+          KEYSTORE_B64="${KEYSTORE_B64#NEXUS_KEYSTORE_BASE64=}"
+          KEYSTORE_B64="$(printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]')"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
           export NEXUS_KEYSTORE_PATH="$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
           chmod +x gradlew
           ./gradlew :ui:assembleRelease --stacktrace
