@@ -5,6 +5,14 @@ on:
     branches: [master]
     paths:
       - ".github/workflows/publish-nexus-apk.yml"
+      - "**/*.kt"
+      - "**/*.java"
+      - "**/*.xml"
+      - "**/*.gradle"
+      - "**/*.gradle.kts"
+      - "gradle.properties"
+      - "gradlew"
+      - "gradle/**"
   workflow_dispatch:
     inputs:
       publish_release:
