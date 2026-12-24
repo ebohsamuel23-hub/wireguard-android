@@ -1,6 +1,10 @@
 name: Build and publish signed NEXUS production APK
 
 on:
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/publish-nexus-apk.yml"
   workflow_dispatch:
     inputs:
       publish_release:
