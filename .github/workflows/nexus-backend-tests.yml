@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - nexus-backend-dev
+      - nexus-beneficiary-code-dev
     paths:
       - "main.py"
       - "server/**"
