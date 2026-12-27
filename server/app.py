@@ -266,7 +266,7 @@ from .payments import (
     create_payment_request,
     get_payment_status,
     PaymentError,
-    get_payment_readiness,
+    get_payment_readiness,\n    sync_mtn_payment_status,
 )
 from .database import get_payments
 
@@ -276,7 +276,7 @@ class PaymentCreate(BaseModel):
     amount: int = Field(gt=0)
     provider: str
     phone_number: str = Field(min_length=6, max_length=20)
-    plan_code: str = Field(min_length=1, max_length=50)
+    plan_code: str = Field(min_length=1, max_length=50)\n    country_code: str = Field(default="CM", min_length=2, max_length=2)
 
 
 @app.get("/admin/payments/readiness")
@@ -404,3 +404,14 @@ def public_payment_quote(data: PaymentQuoteRequest):
         return get_market_plan_price(data.country_code, data.plan_code)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/admin/payments/{reference}/sync")
+def admin_sync_payment(reference: str, admin=Depends(require_admin)):
+    """Synchroniser un paiement MTN avec son statut authentifié côté fournisseur."""
+    try:
+        return sync_mtn_payment_status(reference)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PaymentError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
