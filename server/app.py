@@ -418,3 +418,10 @@ def admin_sync_payment(reference: str, admin=Depends(require_admin)):
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except PaymentError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+# Firebase Phone Authentication: the Android client completes SMS OTP with Firebase,
+# then exchanges its signed Firebase ID token for a NEXUS account session.
+from .firebase_auth import router as firebase_auth_router
+
+app.include_router(firebase_auth_router)
