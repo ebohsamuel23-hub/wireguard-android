@@ -1,18 +1,7 @@
 name: Build and publish signed NEXUS backend-branch APK
 
 on:
-  push:
-    branches: [nexus-backend-dev]
-    paths:
-      - ".github/workflows/publish-nexus-backend-apk.yml"
-      - "ui/**"
-      - "tunnel/**"
-      - "gradle/**"
-      - "*.gradle"
-      - "*.gradle.kts"
-      - "gradle.properties"
-      - "gradlew"
-      - ".gitmodules"
+  workflow_dispatch:
 
 permissions:
   contents: write
