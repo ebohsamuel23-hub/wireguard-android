@@ -46,6 +46,29 @@ class MtnMomoConfigurationTests(unittest.TestCase):
         self.assertTrue(readiness["CM"]["configured"])
         self.assertNotIn("secret-token", str(readiness))
 
+    def test_request_to_pay_uses_current_platform_headers_and_local_currency(self):
+        env = {
+            "NEXUS_MTN_MOMO_ENABLED": "true",
+            "MTN_MOMO_CM_USER_ID": "merchant-user",
+            "MTN_MOMO_CM_CREDENTIAL_TOKEN": "credential",
+            "MTN_MOMO_CM_SUBSCRIPTION_KEY": "subscription",
+        }
+        with patch.dict("os.environ", env, clear=True), \
+             patch.object(mtn_momo, "_access_token", return_value="access-token"), \
+             patch.object(mtn_momo, "_request", return_value=(202, {})) as request:
+            result = mtn_momo.request_to_pay(
+                "CM", "+237600000000", 50,
+                "123e4567-e89b-42d3-a456-426614174000",
+                "NEXUS 24h_50", "Forfait NEXUS",
+            )
+        self.assertEqual(result["currency"], "XAF")
+        self.assertEqual(result["status"], "pending")
+        args = request.call_args.args
+        self.assertEqual(args[1], "/collection/v1_0/requesttopay")
+        self.assertEqual(args[2]["X-Target-Environment"], "mtncameroon")
+        self.assertEqual(args[3]["payer"]["partyId"], "237600000000")
+        self.assertEqual(args[3]["amount"], "50")
+
 
 if __name__ == "__main__":
     unittest.main()
