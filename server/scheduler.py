@@ -4,7 +4,8 @@ import asyncio
 import logging
 import time
 
-from .database import (expire_due_plans, get_linked_users, record_peer_usage,\n                       get_pending_mtn_payments)
+from .database import (expire_due_plans, get_linked_users, record_peer_usage,
+                       get_pending_mtn_payments)
 from .wireguard import get_peers, disable_peer, WireGuardError, WireGuardNotConfigured
 
 logger = logging.getLogger("nexus.scheduler")
