@@ -383,10 +383,24 @@ async def stripe_test_webhook(request: Request):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-from .markets import get_payment_markets
+from .markets import get_payment_markets, get_market_plan_price
 
 
 @app.get("/payments/markets")
 def public_payment_markets():
     """Liste les marchés et opérateurs prévus, sans prétendre activer les paiements."""
     return get_payment_markets()
+
+
+class PaymentQuoteRequest(BaseModel):
+    country_code: str = Field(min_length=2, max_length=2)
+    plan_code: str = Field(min_length=1, max_length=50)
+
+
+@app.post("/payments/quote")
+def public_payment_quote(data: PaymentQuoteRequest):
+    """Prix du forfait dans la devise locale, sans lancer de paiement."""
+    try:
+        return get_market_plan_price(data.country_code, data.plan_code)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
