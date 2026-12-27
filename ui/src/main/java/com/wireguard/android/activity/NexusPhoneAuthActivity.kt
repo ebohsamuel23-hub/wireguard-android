@@ -57,7 +57,7 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
         phoneInput = EditText(this).apply {
             hint = "+12345678900"
             inputType = InputType.TYPE_CLASS_PHONE
-            singleLine = true
+            setSingleLine(true)
         }
         content.addView(phoneInput, withTopMargin())
         sendButton = Button(this).apply {
@@ -68,7 +68,7 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
         codeInput = EditText(this).apply {
             hint = "Code reçu par SMS"
             inputType = InputType.TYPE_CLASS_NUMBER
-            singleLine = true
+            setSingleLine(true)
             visibility = View.GONE
         }
         content.addView(codeInput, withTopMargin())
