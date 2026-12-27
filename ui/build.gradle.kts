@@ -1,6 +1,13 @@
 @file:Suppress("UnstableApiUsage")
 
 val pkg: String = providers.gradleProperty("wireguardPackageName").get()
+val nexusKeystorePath = System.getenv("NEXUS_KEYSTORE_PATH")
+val nexusStorePassword = System.getenv("NEXUS_STORE_PASSWORD")
+val nexusKeyAlias = System.getenv("NEXUS_KEY_ALIAS")
+val nexusKeyPassword = System.getenv("NEXUS_KEY_PASSWORD")
+val nexusSigningConfigured = listOf(
+    nexusKeystorePath, nexusStorePassword, nexusKeyAlias, nexusKeyPassword
+).all { !it.isNullOrBlank() }
 
 plugins {
     alias(libs.plugins.android.application)
@@ -27,11 +34,24 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
+    signingConfigs {
+        if (nexusSigningConfigured) {
+            create("nexusRelease") {
+                storeFile = file(nexusKeystorePath!!)
+                storePassword = nexusStorePassword
+                keyAlias = nexusKeyAlias
+                keyPassword = nexusKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles("proguard-android-optimize.txt")
+            if (nexusSigningConfigured) {
+                signingConfig = signingConfigs.getByName("nexusRelease")
+            }
             packaging {
                 resources {
                     excludes += "DebugProbesKt.bin"

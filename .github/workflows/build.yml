@@ -1,25 +1,7 @@
-name: Build APK
+name: Build APK (manual only)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - master
-      - nexus-backend-dev
-    paths:
-      - "ui/**"
-      - "tunnel/**"
-      - "gradle/**"
-      - "*.gradle"
-      - "*.gradle.kts"
-      - "gradle.properties"
-      - "gradlew"
-      - ".gitmodules"
-      - ".github/workflows/build.yml"
-
-concurrency:
-  group: nexus-build-${{ github.ref }}
-  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -30,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: nexus-backend-dev
           submodules: recursive
       - uses: actions/setup-java@v4
         with:
@@ -42,6 +25,6 @@ jobs:
       - run: ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: nexus-apk
+          name: nexus-apk-debug
           path: ui/build/outputs/apk/debug/*.apk
           if-no-files-found: error
