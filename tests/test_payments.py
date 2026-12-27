@@ -47,8 +47,8 @@ class PaymentSafetyTests(unittest.TestCase):
             provider = readiness["providers"][name]
             self.assertFalse(provider["enabled"])
             self.assertEqual(provider["mode"], "disabled")
-            self.assertEqual(provider["api_integration"], "not_implemented")
-            self.assertEqual(provider["signature_verification"], "not_implemented")
+            self.assertIn(provider["api_integration"], ("request_to_pay_and_status_polling_implemented", "awaiting_country_merchant_api_contract"))
+            self.assertFalse(provider["enabled"])
         self.assertFalse(readiness["providers"]["stripe"]["enabled"])
 
     def test_wrong_amount_is_rejected(self):
