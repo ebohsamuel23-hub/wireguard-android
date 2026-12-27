@@ -1,0 +1,143 @@
+name: Build and publish signed NEXUS backend-branch APK
+
+on:
+  push:
+    branches: [nexus-backend-dev]
+    paths:
+      - ".github/workflows/publish-nexus-backend-apk.yml"
+      - "ui/**"
+      - "tunnel/**"
+      - "gradle/**"
+      - "*.gradle"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - "gradlew"
+      - ".gitmodules"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nexus-backend-production-apk
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact triggering commit from nexus-backend-dev
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          submodules: recursive
+
+      - name: Confirm source branch and commit
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "nexus-backend-dev"
+          echo "Source branch: $GITHUB_REF_NAME"
+          echo "Source commit: $GITHUB_SHA"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Validate production signing credentials
+        env:
+          NEXUS_KEYSTORE_BASE64: ${{ secrets.NEXUS_KEYSTORE_BASE64 }}
+          NEXUS_STORE_PASSWORD: ${{ secrets.NEXUS_STORE_PASSWORD }}
+          NEXUS_KEY_ALIAS: ${{ secrets.NEXUS_KEY_ALIAS }}
+          NEXUS_KEY_PASSWORD: ${{ secrets.NEXUS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in NEXUS_KEYSTORE_BASE64 NEXUS_STORE_PASSWORD NEXUS_KEY_ALIAS NEXUS_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          mkdir -p "$RUNNER_TEMP/nexus-signing"
+          KEYSTORE_B64="$NEXUS_KEYSTORE_BASE64"
+          KEYSTORE_B64="${KEYSTORE_B64#NEXUS_KEYSTORE_BASE64=}"
+          KEYSTORE_B64="$(printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]')"
+          KEYSTORE_B64="${KEYSTORE_B64#\"}"
+          KEYSTORE_B64="${KEYSTORE_B64%\"}"
+          KEYSTORE_B64="${KEYSTORE_B64#\'}"
+          KEYSTORE_B64="${KEYSTORE_B64%\'}"
+          KEYSTORE_B64="$(printf '%s' "$KEYSTORE_B64" | tr '_-' '/+')"
+          case "$(("${#KEYSTORE_B64}" % 4))" in
+            2) KEYSTORE_B64="${KEYSTORE_B64}==" ;;
+            3) KEYSTORE_B64="${KEYSTORE_B64}=" ;;
+            1) echo "::error::Keystore Base64 length is invalid"; exit 1 ;;
+          esac
+          if [[ ! "$KEYSTORE_B64" =~ ^[A-Za-z0-9+/]*={0,2}$ ]]; then
+            echo "::error::Keystore value is not valid Base64"
+            exit 1
+          fi
+          KEYSTORE_FILE="$RUNNER_TEMP/nexus-signing/nexus-upload-keystore.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_FILE"
+          test -s "$KEYSTORE_FILE"
+          chmod 600 "$KEYSTORE_FILE"
+          keytool -list -keystore "$KEYSTORE_FILE" -storepass "$NEXUS_STORE_PASSWORD" -alias "$NEXUS_KEY_ALIAS" >/dev/null
+          echo "NEXUS_KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+
+      - name: Build signed RELEASE APK
+        env:
+          NEXUS_KEYSTORE_PATH: ${{ runner.temp }}/nexus-signing/nexus-upload-keystore.jks
+          NEXUS_STORE_PASSWORD: ${{ secrets.NEXUS_STORE_PASSWORD }}
+          NEXUS_KEY_ALIAS: ${{ secrets.NEXUS_KEY_ALIAS }}
+          NEXUS_KEY_PASSWORD: ${{ secrets.NEXUS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew :ui:assembleRelease --stacktrace
+
+      - name: Verify APK package, release type and signature
+        run: |
+          set -euo pipefail
+          APK="$(find ui/build/outputs/apk/release -maxdepth 1 -type f -name '*.apk' | sort | head -n 1)"
+          test -n "$APK" && test -s "$APK"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/nexus-signature.txt"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee "$RUNNER_TEMP/nexus-badging.txt"
+          grep -Fq "package: name='com.nexus.vpn'" "$RUNNER_TEMP/nexus-badging.txt"
+          if grep -Fq "application-debuggable" "$RUNNER_TEMP/nexus-badging.txt"; then
+            echo "::error::Debuggable APK rejected"
+            exit 1
+          fi
+          mkdir -p release
+          cp "$APK" release/NEXUS-backend.apk
+          sha256sum release/NEXUS-backend.apk > release/SHA256SUMS.txt
+          {
+            echo "Source branch: $GITHUB_REF_NAME"
+            echo "Source commit: $GITHUB_SHA"
+            echo "Variant: RELEASE"
+            echo "Package: com.nexus.vpn"
+            echo "APK size: $(stat -c%s release/NEXUS-backend.apk) bytes"
+            echo '### SHA-256'
+            cat release/SHA256SUMS.txt
+            echo '### Signature verification'
+            cat "$RUNNER_TEMP/nexus-signature.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish verified backend-branch APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: nexus-android-backend-latest
+          target_commitish: nexus-backend-dev
+          name: NEXUS Android — backend branch RELEASE
+          prerelease: false
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
+            release/NEXUS-backend.apk
+            release/SHA256SUMS.txt
