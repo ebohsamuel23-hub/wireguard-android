@@ -84,6 +84,9 @@ def init_db():
                 created_at TEXT NOT NULL,
                 phone_number TEXT,
                 plan_code TEXT,
+                country_code TEXT,
+                currency TEXT,
+                provider_reference TEXT,
                 FOREIGN KEY(user_id) REFERENCES users(id)
             )
         """)
@@ -107,6 +110,13 @@ def init_db():
                 ALTER TABLE payments
                 ADD COLUMN plan_code TEXT
             """)
+
+        if "country_code" not in payment_columns:
+            db.execute("ALTER TABLE payments ADD COLUMN country_code TEXT")
+        if "currency" not in payment_columns:
+            db.execute("ALTER TABLE payments ADD COLUMN currency TEXT")
+        if "provider_reference" not in payment_columns:
+            db.execute("ALTER TABLE payments ADD COLUMN provider_reference TEXT")
 
         db.execute("""
             CREATE INDEX IF NOT EXISTS idx_users_active
@@ -526,7 +536,10 @@ def record_payment(
     transaction_id=None,
     payment_status="pending",
     phone_number=None,
-    plan_code=None
+    plan_code=None,
+    country_code=None,
+    currency=None,
+    provider_reference=None
 ):
     """Enregistrer un paiement."""
 
@@ -565,9 +578,12 @@ def record_payment(
                 status,
                 created_at,
                 phone_number,
-                plan_code
+                plan_code,
+                country_code,
+                currency,
+                provider_reference
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             user_id,
             amount,
@@ -576,7 +592,10 @@ def record_payment(
             payment_status,
             now,
             phone_number,
-            plan_code
+            plan_code,
+            country_code,
+            currency,
+            provider_reference
         ))
 
         db.commit()
@@ -590,6 +609,9 @@ def record_payment(
             "status": payment_status,
             "phone_number": phone_number,
             "plan_code": plan_code,
+            "country_code": country_code,
+            "currency": currency,
+            "provider_reference": provider_reference,
             "created_at": now
         }
 
