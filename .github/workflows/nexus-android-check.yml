@@ -1,0 +1,54 @@
+name: NEXUS Android compile check
+
+on:
+  push:
+    branches:
+      - nexus-backend-dev
+    paths:
+      - "ui/**"
+      - "gradle/**"
+      - "gradlew"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - ".github/workflows/nexus-android-check.yml"
+  pull_request:
+    branches:
+      - nexus-backend-dev
+    paths:
+      - "ui/**"
+      - "gradle/**"
+      - "gradlew"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - ".github/workflows/nexus-android-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-android-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android-release-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NEXUS branch
+        uses: actions/checkout@v4
+        with:
+          ref: nexus-backend-dev
+          submodules: recursive
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Compile release Kotlin
+        run: |
+          chmod +x gradlew
+          ./gradlew :ui:compileReleaseKotlin --no-daemon
