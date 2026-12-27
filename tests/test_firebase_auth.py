@@ -55,6 +55,25 @@ class FirebasePhoneAccountTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 firebase_auth.verify_firebase_phone_token("x" * 120)
 
+    def test_session_token_round_trip(self):
+        with patch.dict("os.environ", {"NEXUS_SESSION_SECRET": "s" * 40}):
+            token = firebase_auth.create_session_token(12, "firebase-uid", "+12025550111")
+            payload = firebase_auth.verify_session_token(token)
+        self.assertEqual(payload["sub"], 12)
+        self.assertEqual(payload["firebase_uid"], "firebase-uid")
+
+    def test_session_token_tampering_is_rejected(self):
+        with patch.dict("os.environ", {"NEXUS_SESSION_SECRET": "s" * 40}):
+            token = firebase_auth.create_session_token(12, "firebase-uid", "+12025550111")
+            tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
+            with self.assertRaises(ValueError):
+                firebase_auth.verify_session_token(tampered)
+
+    def test_session_token_requires_strong_secret(self):
+        with patch.dict("os.environ", {"NEXUS_SESSION_SECRET": "short"}):
+            with self.assertRaises(RuntimeError):
+                firebase_auth.create_session_token(12, "firebase-uid", "+12025550111")
+
 
 if __name__ == "__main__":
     unittest.main()

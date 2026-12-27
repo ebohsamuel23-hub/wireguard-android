@@ -3,8 +3,12 @@
 The Android Firebase SDK sends/verifies the SMS OTP. The backend never sends
 or stores OTP codes; it verifies the signed Firebase ID token server-side.
 """
+import base64
+import hashlib
+import hmac
 import json
 import os
+import time
 from threading import Lock
 
 from fastapi import APIRouter, HTTPException
@@ -122,14 +126,80 @@ def create_firebase_session(data: FirebaseSessionRequest):
         account = get_or_create_phone_account(
             identity["firebase_uid"], identity["phone_number"]
         )
+        session = create_session_token(
+            account_id=account["account_id"],
+            firebase_uid=identity["firebase_uid"],
+            phone_number=account["phone_number"],
+        )
         return {
             "authenticated": True,
             "account_id": account["account_id"],
             "phone_number": account["phone_number"],
             "created": account["created"],
             "auth_provider": "firebase_phone",
+            "session_token": session,
+            "token_type": "Bearer",
+            "expires_in": 3600,
         }
     except ValueError as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+ 
+SESSION_TTL_SECONDS = 3600
+
+
+def _session_secret() -> bytes:
+    secret = os.environ.get("NEXUS_SESSION_SECRET", "")
+    if len(secret.encode("utf-8")) < 32:
+        raise RuntimeError("NEXUS_SESSION_SECRET doit contenir au moins 32 octets")
+    return secret.encode("utf-8")
+
+
+def create_session_token(account_id: int, firebase_uid: str, phone_number: str) -> str:
+    """Create a one-hour signed NEXUS bearer token; no session secret means no login."""
+    now = int(time.time())
+    payload = {
+        "sub": int(account_id),
+        "firebase_uid": firebase_uid,
+        "phone_number": phone_number,
+        "iat": now,
+        "exp": now + SESSION_TTL_SECONDS,
+        "iss": "nexus",
+        "aud": "nexus-api",
+    }
+    body = base64.urlsafe_b64encode(
+        json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    ).rstrip(b"=")
+    signature = hmac.new(_session_secret(), body, hashlib.sha256).digest()
+    encoded_signature = base64.urlsafe_b64encode(signature).rstrip(b"=")
+    return (body + b"." + encoded_signature).decode("ascii")
+
+
+def verify_session_token(token: str) -> dict:
+    """Verify signature, issuer, audience and expiry of a NEXUS bearer token."""
+    try:
+        body_part, signature_part = token.encode("ascii").split(b".", 1)
+        supplied_signature = base64.urlsafe_b64decode(
+            signature_part + b"=" * (-len(signature_part) % 4)
+        )
+        expected_signature = hmac.new(
+            _session_secret(), body_part, hashlib.sha256
+        ).digest()
+        if not hmac.compare_digest(supplied_signature, expected_signature):
+            raise ValueError("Signature invalide")
+        payload = json.loads(base64.urlsafe_b64decode(
+            body_part + b"=" * (-len(body_part) % 4)
+        ))
+        if payload.get("iss") != "nexus" or payload.get("aud") != "nexus-api":
+            raise ValueError("Jeton destiné à un autre service")
+        if not isinstance(payload.get("exp"), int) or payload["exp"] <= int(time.time()):
+            raise ValueError("Session expirée")
+        if not isinstance(payload.get("sub"), int) or payload["sub"] <= 0:
+            raise ValueError("Identité de session invalide")
+        return payload
+    except RuntimeError:
+        raise
+    except Exception as exc:
+        raise ValueError("Jeton de session invalide ou expiré") from exc
