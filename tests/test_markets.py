@@ -34,7 +34,7 @@ class PaymentMarketCatalogTests(unittest.TestCase):
         self.assertFalse(result["real_payments_enabled"])
         self.assertTrue(all(
             market["integration_status"]
-            == "pending_official_credentials_and_validation"
+            == "pending_merchant_credentials_and_validation"
             for market in result["markets"]
         ))
 
