@@ -117,6 +117,39 @@ MARKETS = (
     },
 )
 
+
+# Tarifs déjà définis en FCFA : XAF et XOF ont la même parité nominale.
+# Aucun tarif n'est inventé pour les marchés utilisant une autre devise.
+CFA_PLAN_PRICES = {
+    "24h_50": 50, "24h_100": 100,
+    "3j_150": 150, "3j_200": 200, "3j_250": 250,
+    "30j_350": 350, "30j_700": 700, "30j_1050": 1050,
+    "30j_1400": 1400, "illimite": 2500, "nuit_250": 250,
+}
+
+def get_market(country_code):
+    """Trouver un marché par code ISO alpha-2."""
+    if not isinstance(country_code, str):
+        return None
+    code = country_code.strip().upper()
+    return next((m for m in MARKETS if m["country_code"] == code), None)
+
+def get_market_plan_price(country_code, plan_code):
+    """Retourner le prix uniquement lorsqu'un tarif local est défini."""
+    market = get_market(country_code)
+    if market is None:
+        raise ValueError("Pays non pris en charge.")
+    if market["currency"] in ("XAF", "XOF"):
+        if plan_code not in CFA_PLAN_PRICES:
+            raise ValueError("Forfait inconnu.")
+        return {"country_code": market["country_code"], "currency": market["currency"],
+                "plan_code": plan_code, "amount": CFA_PLAN_PRICES[plan_code],
+                "price_status": "configured"}
+    return {"country_code": market["country_code"], "currency": market["currency"],
+            "plan_code": plan_code, "amount": None,
+            "price_status": "local_price_required"}
+
+
 def get_payment_markets():
     """Retourner le catalogue public sans exposer de secrets."""
     return {
@@ -132,6 +165,8 @@ def get_payment_markets():
                 **market,
                 "providers": list(market["providers"]),
                 "integration_status": "pending_official_credentials_and_validation",
+                "pricing_status": "configured" if market["currency"] in ("XAF", "XOF") else "local_price_required",
+                "available_plan_prices": CFA_PLAN_PRICES if market["currency"] in ("XAF", "XOF") else {},
             }
             for market in MARKETS
         ],
