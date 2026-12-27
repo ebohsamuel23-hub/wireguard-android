@@ -630,3 +630,16 @@ def get_payments():
         """).fetchall()
 
         return [dict(row) for row in rows]
+
+
+def get_pending_mtn_payments():
+    """Transactions MTN en attente, déjà soumises au fournisseur."""
+    with get_connection() as db:
+        rows = db.execute(
+            """SELECT transaction_id, country_code, provider_reference
+               FROM payments
+               WHERE provider = 'mtn_momo' AND status = 'pending'
+                 AND provider_reference IS NOT NULL
+               ORDER BY created_at ASC"""
+        ).fetchall()
+        return [dict(row) for row in rows]
