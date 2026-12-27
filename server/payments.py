@@ -11,6 +11,7 @@ from enum import Enum
 
 from .database import record_payment, get_connection
 from .quota import PLANS
+from .providers import mtn_momo
 
 
 class PaymentStatus(str, Enum):
@@ -30,40 +31,45 @@ class PaymentError(Exception):
 
 
 def get_payment_readiness():
-    """Expose explicit activation gates; secrets alone never enable payments."""
-    providers = {
-        PaymentProvider.MTN_MOMO.value: {
-            "enabled": False,
-            "mode": "disabled",
-            "credentials_present": bool(os.getenv("MTN_MOMO_CALLBACK_SECRET")),
-            "api_integration": "not_implemented",
-            "signature_verification": "not_implemented",
-        },
-        PaymentProvider.ORANGE_MONEY.value: {
-            "enabled": False,
-            "mode": "disabled",
-            "credentials_present": bool(os.getenv("ORANGE_MONEY_CALLBACK_SECRET")),
-            "api_integration": "not_implemented",
-            "signature_verification": "not_implemented",
-        },
-        "stripe": {
-            "enabled": False,
-            "mode": "test_only" if os.getenv("STRIPE_SECRET_KEY", "").startswith("sk_test_") else "disabled",
-            "credentials_present": bool(os.getenv("STRIPE_SECRET_KEY", "").startswith("sk_test_")),
-            "api_integration": "checkout_test_implemented",
-            "signature_verification": "webhook_hmac_implemented",
-        },
-    }
+    """État technique par fournisseur et par marché, sans exposer les secrets."""
+    mtn_markets = mtn_momo.get_readiness()
+    mtn_configured = any(item["configured"] for item in mtn_markets.values())
+    orange_credentials = bool(os.getenv("ORANGE_MONEY_MERCHANT_ID")) and bool(
+        os.getenv("ORANGE_MONEY_API_TOKEN")
+    )
     return {
         "real_payments_enabled": False,
-        "currency": "XAF",
-        "providers": providers,
+        "providers": {
+            PaymentProvider.MTN_MOMO.value: {
+                "enabled": False,
+                "mode": "disabled",
+                "credentials_present": mtn_configured,
+                "api_integration": "request_to_pay_and_status_polling_implemented",
+                "signature_verification": "authenticated_status_polling",
+                "markets": mtn_markets,
+                "activation_gate": "manual_end_to_end_validation_required",
+            },
+            PaymentProvider.ORANGE_MONEY.value: {
+                "enabled": False,
+                "mode": "disabled",
+                "credentials_present": orange_credentials,
+                "api_integration": "awaiting_country_merchant_api_contract",
+                "signature_verification": "not_implemented",
+                "activation_gate": "merchant_approval_and_official_api_credentials_required",
+            },
+            "stripe": {
+                "enabled": False,
+                "mode": "test_only" if os.getenv("STRIPE_SECRET_KEY", "").startswith("sk_test_") else "disabled",
+                "credentials_present": bool(os.getenv("STRIPE_SECRET_KEY", "").startswith("sk_test_")),
+                "api_integration": "checkout_test_implemented",
+                "signature_verification": "webhook_hmac_implemented",
+            },
+        },
         "activation_requirements": [
-            "Official merchant API documentation and account approval",
-            "Server-side provider API integration",
-            "Cryptographic callback verification",
-            "Idempotent transaction processing",
-            "End-to-end sandbox tests before production",
+            "Merchant approval and credentials for each country/operator",
+            "Successful end-to-end sandbox tests",
+            "Production credentials and provider go-live approval",
+            "Idempotent settlement and VPN provisioning validation",
         ],
     }
 
