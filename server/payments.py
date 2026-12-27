@@ -218,6 +218,7 @@ def sync_mtn_payment_status(reference: str):
     else:
         expires = now + plan.duree
     with get_connection() as db:
+        db.execute("BEGIN IMMEDIATE")
         current = db.execute(
             "SELECT * FROM payments WHERE id = ?", (payment["id"],)
         ).fetchone()
