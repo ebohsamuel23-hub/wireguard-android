@@ -100,7 +100,6 @@ dependencies {
     implementation(libs.google.material)
     implementation(libs.zxing.android.embedded)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     coreLibraryDesugaring(libs.desugarJdkLibs)
 }
