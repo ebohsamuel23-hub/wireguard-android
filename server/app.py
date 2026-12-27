@@ -266,7 +266,8 @@ from .payments import (
     create_payment_request,
     get_payment_status,
     PaymentError,
-    get_payment_readiness,\n    sync_mtn_payment_status,
+    get_payment_readiness,
+    sync_mtn_payment_status,
 )
 from .database import get_payments
 
@@ -276,7 +277,8 @@ class PaymentCreate(BaseModel):
     amount: int = Field(gt=0)
     provider: str
     phone_number: str = Field(min_length=6, max_length=20)
-    plan_code: str = Field(min_length=1, max_length=50)\n    country_code: str = Field(default="CM", min_length=2, max_length=2)
+    plan_code: str = Field(min_length=1, max_length=50)
+    country_code: str = Field(default="CM", min_length=2, max_length=2)
 
 
 @app.get("/admin/payments/readiness")
@@ -308,6 +310,7 @@ def admin_create_payment(
             provider=data.provider,
             phone_number=data.phone_number,
             plan_code=data.plan_code,
+            country_code=data.country_code,
         )
     except ValueError as exc:
         raise HTTPException(
