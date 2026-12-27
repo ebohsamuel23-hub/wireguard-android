@@ -34,12 +34,14 @@ from .scheduler import (
     start_scheduler,
     stop_scheduler,
 )
+from .beneficiary import init_beneficiary_schema
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialisation et arrêt du backend."""
 
     init_db()
+    init_beneficiary_schema()
     expire_due_plans()
 
     await start_scheduler()
