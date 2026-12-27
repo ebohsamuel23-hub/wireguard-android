@@ -4,77 +4,97 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d18">
-  <meta name="description" content="Découvrez les forfaits NEXUS et téléchargez l'application Android.">
+  <meta name="description" content="Découvrez les forfaits NEXUS, choisissez une offre et installez l'application Android.">
   <title>NEXUS — Forfaits</title>
   <style>
-    :root{color-scheme:dark;--bg:#080d18;--panel:#111b2e;--panel2:#0d1728;--line:#263a56;--blue:#3fa9f5;--cyan:#43d5ff;--purple:#8e5cf7;--muted:#a9b8ce}
+    :root{color-scheme:dark;--bg:#080d18;--panel:#111b2e;--panel2:#0d1728;--line:#263a56;--blue:#3fa9f5;--purple:#8e5cf7;--muted:#a9b8ce}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#1b3156 0,transparent 38%),radial-gradient(ellipse at 0% 35%,#171b3a 0,transparent 34%),var(--bg);color:#f7f9ff;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:28px 16px 48px}
-    main{width:min(100%,760px);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 26px}.brand{display:flex;align-items:center;gap:12px}.mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;font-size:25px;font-weight:950;box-shadow:0 8px 32px #3fa9f544}.brand strong{font-size:19px;letter-spacing:.15em}.brand small{display:block;color:var(--muted);font-size:12px}.download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;font-weight:800;background:linear-gradient(100deg,var(--blue),var(--purple));border-radius:13px;padding:11px 17px;box-shadow:0 8px 26px #3fa9f533}
-    .hero{padding:clamp(24px,6vw,42px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,#15243b,#10192b 72%);box-shadow:0 24px 70px #0005;margin-bottom:28px}.eyebrow{color:#82caff;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:850}.hero h1{font-size:clamp(34px,7vw,52px);line-height:1.06;margin:10px 0 12px;letter-spacing:-.04em}.hero p{color:var(--muted);max-width:520px;margin:0}.hero .download{margin-top:22px;padding:14px 22px;font-size:16px}
+    main{width:min(100%,760px);margin:auto}.top{display:flex;align-items:center;gap:12px;margin:0 0 26px}.mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;font-size:25px;font-weight:950;box-shadow:0 8px 32px #3fa9f544}.brand strong{font-size:19px;letter-spacing:.15em}.brand small{display:block;color:var(--muted);font-size:12px}
+    .hero{padding:clamp(24px,6vw,42px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,#15243b,#10192b 72%);box-shadow:0 24px 70px #0005;margin-bottom:28px}.eyebrow{color:#82caff;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:850}.hero h1{font-size:clamp(34px,7vw,52px);line-height:1.06;margin:10px 0 12px;letter-spacing:-.04em}.hero p{color:var(--muted);max-width:560px;margin:0}
     .section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 2px 12px}.section-title h2{font-size:22px;margin:0}.section-title span{font-size:12px;color:var(--muted)}
-    .group{border:1px solid var(--line);border-radius:19px;background:linear-gradient(160deg,#121e31,#0e1727);padding:17px;margin:0 0 12px}.group h3{font-size:17px;color:#b49aff;margin:0 0 12px;letter-spacing:.01em}.plans{display:grid;gap:9px}.plan{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid #263650;border-radius:13px;background:#0a1423}.price{font-size:18px;font-weight:850;color:#fff;white-space:nowrap}.info{color:#c4d3e8;font-size:14px}.plan .download{font-size:12px;padding:9px 11px;white-space:nowrap;border-radius:10px}.note{color:#8fa2bd;text-align:center;font-size:12px;margin:24px 0 0}
-    a:focus-visible{outline:3px solid white;outline-offset:3px}
-    @media(max-width:520px){body{padding:20px 12px 36px}.top{align-items:flex-start}.top>.download{font-size:12px;padding:10px}.plan{grid-template-columns:68px minmax(0,1fr);gap:5px 10px}.price{font-size:16px}.plan .download{grid-column:1/-1;justify-self:stretch;margin-top:5px}.plan .info{font-size:13px}}
+    .group{border:1px solid var(--line);border-radius:17px;background:linear-gradient(160deg,#121e31,#0e1727);margin:0 0 10px;overflow:hidden}.group>summary{list-style:none;cursor:pointer;padding:16px 18px;color:#bba5ff;font-size:17px;font-weight:800;display:flex;justify-content:space-between;align-items:center}.group>summary::-webkit-details-marker,.offer>summary::-webkit-details-marker{display:none}.group>summary:after,.offer>summary:after{content:"＋";color:#8fbfff;font-size:20px}.group[open]>summary:after,.offer[open]>summary:after{content:"−"}.plans{padding:0 12px 12px;display:grid;gap:8px}
+    .offer{border:1px solid #263650;border-radius:13px;background:#0a1423;overflow:hidden}.offer>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:center;gap:12px;padding:13px 14px}.price{font-size:18px;font-weight:850;color:#fff;white-space:nowrap}.info{color:#c4d3e8;font-size:14px}.offer>summary:after{grid-column:3;grid-row:1}.offer-body{padding:0 14px 15px;border-top:1px solid #263650}.offer-body p{color:var(--muted);font-size:13px;margin:12px 0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:#c4d3e8;font-size:12px;margin:0 0 5px}.field input{width:100%;min-width:0;border:1px solid #344965;border-radius:10px;background:#101e31;color:#fff;padding:12px;font:inherit}.field input:focus{outline:2px solid var(--blue);outline-offset:2px}.pay{margin-top:12px;border:0;border-radius:10px;padding:11px 18px;color:#fff;font-weight:800;background:linear-gradient(100deg,var(--blue),var(--purple));cursor:pointer}.status{font-size:13px;color:#9fd6ff;margin:10px 0 0;min-height:1.4em}.guide{margin-top:30px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,#121e31,#0e1727);padding:22px}.guide h2{margin:0 0 8px;font-size:22px}.guide p,.guide li{color:var(--muted)}.guide ol{padding-left:22px}.download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;font-weight:800;background:linear-gradient(100deg,var(--blue),var(--purple));border-radius:11px;padding:11px 17px;margin-top:8px}.note{text-align:center;color:#8293ac;font-size:12px;margin:24px 0 0}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:3px}
+    @media(max-width:520px){body{padding:20px 12px 36px}.offer>summary{grid-template-columns:68px minmax(0,1fr) auto;gap:8px;padding:12px 10px}.price{font-size:16px}.info{font-size:13px}.fields{grid-template-columns:1fr}.group>summary{padding:14px}.guide{padding:18px}}
   </style>
 </head>
 <body>
 <main>
   <header class="top">
-    <div class="brand"><div class="mark">N</div><div><strong>NEXUS</strong><small>Ta connexion, sécurisée.</small></div></div>
-    <a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a>
+    <div class="mark" aria-hidden="true">N</div>
+    <div class="brand"><strong>NEXUS</strong><small>Ta connexion, sécurisée.</small></div>
   </header>
 
   <section class="hero">
     <div class="eyebrow">Application Android</div>
     <h1>Choisis ton forfait.<br>Garde le contrôle.</h1>
-    <p>Retrouve ici les mêmes forfaits que dans l'application NEXUS. Pour commencer, télécharge l'application sur ton appareil Android.</p>
+    <p>Retrouve sur le site les mêmes offres que dans l'application NEXUS. Ouvre une catégorie, sélectionne un forfait et renseigne les numéros demandés.</p>
+  </section>
+
+  <div class="section-title"><h2>Nos forfaits</h2><span>Offres NEXUS</span></div>
+
+  <section class="group" data-group>
+    <details class="group" open>
+      <summary>24 heures</summary>
+      <div class="plans">
+        <details class="offer"><summary><span class="price">50F</span><span class="info">100 Mo · 24 heures</span></summary><div class="offer-body"><p>Numéro du bénéficiaire : la personne qui recevra le forfait. Numéro du payeur : la personne qui effectuera le paiement.</p><form><div class="fields"><div class="field"><label for="receiver-50">Numéro du bénéficiaire</label><input id="receiver-50" name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></div><div class="field"><label for="payer-50">Numéro du payeur</label><input id="payer-50" name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+        <details class="offer"><summary><span class="price">100F</span><span class="info">200 Mo · 24 heures</span></summary><div class="offer-body"><p>Renseigne les numéros du bénéficiaire et du payeur.</p><form><div class="fields"><div class="field"><label for="receiver-100">Numéro du bénéficiaire</label><input id="receiver-100" name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></div><div class="field"><label for="payer-100">Numéro du payeur</label><input id="payer-100" name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+      </div>
+    </details>
+  </section>
+
+  <section class="group"><details class="group"><summary>3 jours</summary><div class="plans">
+    <details class="offer"><summary><span class="price">150F</span><span class="info">300 Mo · 3 jours</span></summary><div class="offer-body"><p>Renseigne les numéros du bénéficiaire et du payeur.</p><form><div class="fields"><div class="field"><label>Numéro du bénéficiaire<input name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div><div class="field"><label>Numéro du payeur<input name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+    <details class="offer"><summary><span class="price">200F</span><span class="info">400 Mo · 3 jours</span></summary><div class="offer-body"><p>Renseigne les numéros du bénéficiaire et du payeur.</p><form><div class="fields"><div class="field"><label>Numéro du bénéficiaire<input name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div><div class="field"><label>Numéro du payeur<input name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+    <details class="offer"><summary><span class="price">250F</span><span class="info">500 Mo · 3 jours</span></summary><div class="offer-body"><p>Renseigne les numéros du bénéficiaire et du payeur.</p><form><div class="fields"><div class="field"><label>Numéro du bénéficiaire<input name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div><div class="field"><label>Numéro du payeur<input name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+  </div></details></section>
+
+  <section class="group"><details class="group"><summary>30 jours</summary><div class="plans">
+    <details class="offer"><summary><span class="price">350F</span><span class="info">1 Go · 30 jours</span></summary><div class="offer-body"><p>Renseigne les numéros du bénéficiaire et du payeur.</p><form><div class="fields"><div class="field"><label>Numéro du bénéficiaire<input name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div><div class="field"><label>Numéro du payeur<input name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+    <details class="offer"><summary><span class="price">700F</span><span class="info">2 Go · 30 jours</span></summary><div class="offer-body"><p>Renseigne les numéros du bénéficiaire et du payeur.</p><form><div class="fields"><div class="field"><label>Numéro du bénéficiaire<input name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div><div class="field"><label>Numéro du payeur<input name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+    <details class="offer"><summary><span class="price">1050F</span><span class="info">3 Go · 30 jours</span></summary><div class="offer-body"><p>Renseigne les numéros du bénéficiaire et du payeur.</p><form><div class="fields"><div class="field"><label>Numéro du bénéficiaire<input name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div><div class="field"><label>Numéro du payeur<input name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+    <details class="offer"><summary><span class="price">1400F</span><span class="info">4 Go · 30 jours</span></summary><div class="offer-body"><p>Renseigne les numéros du bénéficiaire et du payeur.</p><form><div class="fields"><div class="field"><label>Numéro du bénéficiaire<input name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div><div class="field"><label>Numéro du payeur<input name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+  </div></details></section>
+
+  <section class="group"><details class="group"><summary>Illimité</summary><div class="plans">
+    <details class="offer"><summary><span class="price">2500F</span><span class="info">Illimité · 30 jours · 50 Go max</span></summary><div class="offer-body"><p>Renseigne les numéros du bénéficiaire et du payeur.</p><form><div class="fields"><div class="field"><label>Numéro du bénéficiaire<input name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div><div class="field"><label>Numéro du payeur<input name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+  </div></details></section>
+
+  <section class="group"><details class="group"><summary>Nuit (00h à 6h)</summary><div class="plans">
+    <details class="offer"><summary><span class="price">250F</span><span class="info">3 Go · 1 nuit</span></summary><div class="offer-body"><p>Renseigne les numéros du bénéficiaire et du payeur.</p><form><div class="fields"><div class="field"><label>Numéro du bénéficiaire<input name="receiver" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div><div class="field"><label>Numéro du payeur<input name="payer" type="tel" autocomplete="tel" placeholder="Numéro de téléphone" required></label></div></div><button class="pay" type="submit">PAYER</button><p class="status" aria-live="polite"></p></form></div></details>
+  </div></details></section>
+
+  <section class="guide" id="guide">
+    <div class="eyebrow">Guide NEXUS</div>
+    <h2>Installation et utilisation</h2>
+    <ol>
+      <li>Appuie sur le bouton « Télécharger NEXUS » pour récupérer le fichier APK sur ton appareil Android.</li>
+      <li>Ouvre le fichier téléchargé depuis les notifications ou le dossier Téléchargements.</li>
+      <li>Si Android le demande, autorise temporairement l'installation d'applications provenant de ton navigateur ou gestionnaire de fichiers, puis confirme l'installation.</li>
+      <li>Ouvre NEXUS et consulte l'état de connexion ainsi que la rubrique « Mon forfait ».</li>
+      <li>Lorsqu'un forfait et un service de connexion sont disponibles sur ton compte, sélectionne la connexion proposée et accepte la demande VPN affichée par Android.</li>
+      <li>Surveille l'état de connexion et le volume restant dans l'application. Le forfait prend fin lorsque sa durée ou son quota est épuisé.</li>
+    </ol>
+    <p>Le paiement en ligne et l'activation automatique ne sont pas encore disponibles sur ce site. Ne saisis jamais ton code PIN Mobile Money dans NEXUS ou sur cette page.</p>
     <a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a>
   </section>
-
-  <div class="section-title"><h2>Nos forfaits</h2><span>Offres disponibles dans NEXUS</span></div>
-
-  <section class="group">
-    <h3>24 heures</h3>
-    <div class="plans">
-      <div class="plan"><span class="price">50F</span><span class="info">100 Mo · 24 heures</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-      <div class="plan"><span class="price">100F</span><span class="info">200 Mo · 24 heures</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-    </div>
-  </section>
-
-  <section class="group">
-    <h3>3 jours</h3>
-    <div class="plans">
-      <div class="plan"><span class="price">150F</span><span class="info">300 Mo · 3 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-      <div class="plan"><span class="price">200F</span><span class="info">400 Mo · 3 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-      <div class="plan"><span class="price">250F</span><span class="info">500 Mo · 3 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-    </div>
-  </section>
-
-  <section class="group">
-    <h3>30 jours</h3>
-    <div class="plans">
-      <div class="plan"><span class="price">350F</span><span class="info">1 Go · 30 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-      <div class="plan"><span class="price">700F</span><span class="info">2 Go · 30 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-      <div class="plan"><span class="price">1050F</span><span class="info">3 Go · 30 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-      <div class="plan"><span class="price">1400F</span><span class="info">4 Go · 30 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-    </div>
-  </section>
-
-  <section class="group">
-    <h3>Illimité</h3>
-    <div class="plans">
-      <div class="plan"><span class="price">2500F</span><span class="info">Illimité · 30 jours · 50 Go max</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-    </div>
-  </section>
-
-  <section class="group">
-    <h3>Nuit (00h à 6h)</h3>
-    <div class="plans">
-      <div class="plan"><span class="price">250F</span><span class="info">3 Go · 1 nuit</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
-    </div>
-  </section>
-
-  <p class="note">NEXUS · Téléchargement Android</p>
+  <p class="note">NEXUS · Application Android</p>
 </main>
+<script>
+  document.querySelectorAll('.offer').forEach(function(item){
+    item.addEventListener('toggle',function(){
+      if(!item.open)return;
+      var group=item.closest('.plans');
+      group.querySelectorAll('.offer').forEach(function(other){if(other!==item)other.open=false;});
+    });
+  });
+  document.querySelectorAll('form').forEach(function(form){
+    form.addEventListener('submit',function(event){
+      event.preventDefault();
+      var status=form.querySelector('.status');
+      status.textContent='Pour effectuer ton achat, installe NEXUS sur ton appareil.';
+      status.setAttribute('role','status');
+    });
+  });
+</script>
 </body>
 </html>
