@@ -5,6 +5,16 @@ on:
     branches:
       - nexus-backend-dev
     paths:
+      - "main.py"
+      - "server/**"
+      - "tests/**"
+      - "requirements.txt"
+      - ".github/workflows/nexus-backend-tests.yml"
+  pull_request:
+    branches:
+      - nexus-backend-dev
+    paths:
+      - "main.py"
       - "server/**"
       - "tests/**"
       - "requirements.txt"
@@ -16,7 +26,7 @@ permissions:
 
 concurrency:
   group: nexus-backend-tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   backend-tests:

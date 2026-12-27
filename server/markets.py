@@ -136,12 +136,12 @@ def get_market(country_code):
 
 def get_market_plan_price(country_code, plan_code):
     """Retourner le prix uniquement lorsqu'un tarif local est défini."""
+    if plan_code not in CFA_PLAN_PRICES:
+        raise ValueError("Forfait inconnu.")
     market = get_market(country_code)
     if market is None:
         raise ValueError("Pays non pris en charge.")
     if market["currency"] in ("XAF", "XOF"):
-        if plan_code not in CFA_PLAN_PRICES:
-            raise ValueError("Forfait inconnu.")
         return {"country_code": market["country_code"], "currency": market["currency"],
                 "plan_code": plan_code, "amount": CFA_PLAN_PRICES[plan_code],
                 "price_status": "configured"}
@@ -172,7 +172,13 @@ def get_payment_markets():
             {
                 **market,
                 "providers": list(market["providers"]),
-                "integration_status": "pending_official_credentials_and_validation",
+                "integration_status": "pending_merchant_credentials_and_validation",
+                "provider_status": {
+                    provider: (MTN_PLATFORM_STATUS.get(market["country_code"], "not_applicable")
+                               if provider == "mtn_momo"
+                               else "official_api_available_merchant_approval_required")
+                    for provider in market["providers"]
+                },
                 "pricing_status": "configured" if market["currency"] in ("XAF", "XOF") else "local_price_required",
                 "available_plan_prices": CFA_PLAN_PRICES if market["currency"] in ("XAF", "XOF") else {},
             }

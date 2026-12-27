@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from server import database, scheduler
+from server.wireguard import WireGuardNotConfigured
 
 
 class SchedulerUsageTests(unittest.TestCase):
@@ -27,6 +28,26 @@ class SchedulerUsageTests(unittest.TestCase):
                 (quota, user["id"]),
             )
         return user
+
+    def test_scheduler_polls_mtn_payments_even_without_wireguard(self):
+        scheduler._last_payment_poll = 0.0
+        pending = [{
+            "transaction_id": "NEXUS-TEST-REFERENCE",
+            "country_code": "CM",
+            "provider_reference": "123e4567-e89b-42d3-a456-426614174000",
+        }]
+        with patch.object(scheduler, "get_pending_mtn_payments", return_value=pending), patch(
+            "server.payments.sync_mtn_payment_status",
+            return_value={"status": "paid"},
+        ) as sync, patch.object(
+            scheduler, "get_peers",
+            side_effect=WireGuardNotConfigured("wg absent"),
+        ):
+            result = scheduler.run_expiration_check()
+        self.assertFalse(result["wireguard_available"])
+        self.assertEqual(result["payment_checks"], 1)
+        self.assertEqual(result["payment_activations"], 1)
+        sync.assert_called_once_with("NEXUS-TEST-REFERENCE")
 
     def test_scheduler_records_rx_and_tx_deltas_from_wireguard(self):
         public_key = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="

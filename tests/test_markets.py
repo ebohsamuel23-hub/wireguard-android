@@ -22,6 +22,13 @@ class PaymentMarketCatalogTests(unittest.TestCase):
         }
         self.assertEqual(both, {"CM", "CI", "LR"})
 
+    def test_mtn_platform_migration_markets_are_explicitly_blocked(self):
+        result = get_payment_markets()
+        markets = {m["country_code"]: m for m in result["markets"]}
+        self.assertEqual(markets["NG"]["provider_status"]["mtn_momo"], "platform_migration_in_progress")
+        self.assertEqual(markets["SS"]["provider_status"]["mtn_momo"], "platform_migration_in_progress")
+        self.assertEqual(markets["CM"]["provider_status"]["mtn_momo"], "platform_live")
+
     def test_catalog_does_not_enable_real_payments(self):
         result = get_payment_markets()
         self.assertFalse(result["real_payments_enabled"])
@@ -50,6 +57,10 @@ class PaymentMarketCatalogTests(unittest.TestCase):
     def test_unknown_plan_is_rejected_for_configured_market(self):
         with self.assertRaises(ValueError):
             get_market_plan_price("CM", "unknown")
+
+    def test_unknown_plan_is_also_rejected_for_unpriced_market(self):
+        with self.assertRaises(ValueError):
+            get_market_plan_price("NG", "unknown")
 
 
 if __name__ == "__main__":
