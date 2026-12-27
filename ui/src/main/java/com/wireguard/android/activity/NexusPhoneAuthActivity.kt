@@ -1,0 +1,174 @@
+/*
+ * NEXUS phone-number authentication using Firebase Phone Auth.
+ * SMS delivery requires a configured Firebase Android app and Phone provider.
+ */
+package com.wireguard.android.activity
+
+import android.os.Bundle
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseException
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.PhoneAuthCredential
+import com.google.firebase.auth.PhoneAuthOptions
+import com.google.firebase.auth.PhoneAuthProvider
+import java.util.concurrent.TimeUnit
+
+class NexusPhoneAuthActivity : AppCompatActivity() {
+    private lateinit var auth: FirebaseAuth
+    private lateinit var phoneInput: EditText
+    private lateinit var codeInput: EditText
+    private lateinit var status: TextView
+    private lateinit var sendButton: Button
+    private lateinit var verifyButton: Button
+    private var verificationId: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (FirebaseApp.initializeApp(this) == null) {
+            showConfigurationError()
+            return
+        }
+        auth = FirebaseAuth.getInstance()
+        buildScreen()
+    }
+
+    private fun buildScreen() {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(24), dp(24), dp(24), dp(24))
+        }
+        content.addView(TextView(this).apply {
+            text = "Connexion NEXUS"
+            textSize = 26f
+        }, matchWidth())
+        content.addView(TextView(this).apply {
+            text = "Entre ton numéro au format international. Nous t’enverrons un code par SMS."
+            textSize = 15f
+        }, withTopMargin())
+        phoneInput = EditText(this).apply {
+            hint = "+12345678900"
+            inputType = InputType.TYPE_CLASS_PHONE
+            singleLine = true
+        }
+        content.addView(phoneInput, withTopMargin())
+        sendButton = Button(this).apply {
+            text = "Envoyer le code SMS"
+            setOnClickListener { requestCode() }
+        }
+        content.addView(sendButton, withTopMargin())
+        codeInput = EditText(this).apply {
+            hint = "Code reçu par SMS"
+            inputType = InputType.TYPE_CLASS_NUMBER
+            singleLine = true
+            visibility = View.GONE
+        }
+        content.addView(codeInput, withTopMargin())
+        verifyButton = Button(this).apply {
+            text = "Vérifier le code"
+            visibility = View.GONE
+            setOnClickListener { verifyCode() }
+        }
+        content.addView(verifyButton, withTopMargin())
+        status = TextView(this).apply { textSize = 14f }
+        content.addView(status, withTopMargin())
+        setContentView(content)
+    }
+
+    private fun requestCode() {
+        val phone = phoneInput.text.toString().trim()
+        if (!PHONE_PATTERN.matches(phone)) {
+            status.text = "Numéro invalide. Utilise le format international, par exemple +12345678900."
+            return
+        }
+        sendButton.isEnabled = false
+        status.text = "Demande d’envoi du SMS…"
+        val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+            override fun onVerificationCompleted(credential: PhoneAuthCredential) {
+                signIn(credential)
+            }
+
+            override fun onVerificationFailed(exception: FirebaseException) {
+                sendButton.isEnabled = true
+                status.text = "Impossible d’envoyer le SMS : " +
+                    (exception.localizedMessage ?: "erreur Firebase")
+            }
+
+            override fun onCodeSent(
+                id: String,
+                token: PhoneAuthProvider.ForceResendingToken
+            ) {
+                verificationId = id
+                codeInput.visibility = View.VISIBLE
+                verifyButton.visibility = View.VISIBLE
+                sendButton.isEnabled = true
+                status.text = "Code envoyé. Vérifie tes SMS."
+            }
+        }
+        val options = PhoneAuthOptions.newBuilder(auth)
+            .setPhoneNumber(phone)
+            .setTimeout(60L, TimeUnit.SECONDS)
+            .setActivity(this)
+            .setCallbacks(callbacks)
+            .build()
+        PhoneAuthProvider.verifyPhoneNumber(options)
+    }
+
+    private fun verifyCode() {
+        val id = verificationId
+        val code = codeInput.text.toString().trim()
+        if (id.isNullOrBlank() || code.length !in 4..8) {
+            status.text = "Entre le code reçu par SMS."
+            return
+        }
+        verifyButton.isEnabled = false
+        signIn(PhoneAuthProvider.getCredential(id, code))
+    }
+
+    private fun signIn(credential: PhoneAuthCredential) {
+        auth.signInWithCredential(credential).addOnCompleteListener(this) { task ->
+            verifyButton.isEnabled = true
+            sendButton.isEnabled = true
+            if (task.isSuccessful && auth.currentUser != null) {
+                status.text = "Numéro vérifié avec succès."
+                setResult(RESULT_OK)
+                finish()
+                startActivity(android.content.Intent(this, MainActivity::class.java))
+            } else {
+                status.text = "Vérification échouée : " +
+                    (task.exception?.localizedMessage ?: "réessaie")
+            }
+        }
+    }
+
+    private fun showConfigurationError() {
+        setContentView(TextView(this).apply {
+            text = "La configuration Firebase de NEXUS est manquante. L’authentification SMS n’est pas encore activée."
+            textSize = 17f
+            setPadding(dp(24), dp(24), dp(24), dp(24))
+        })
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
+    private fun matchWidth() = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+
+    private fun withTopMargin(): LinearLayout.LayoutParams =
+        matchWidth().apply { topMargin = dp(14) }
+
+    companion object {
+        private val PHONE_PATTERN = Regex("^\\+[1-9][0-9]{7,14}$")
+    }
+}

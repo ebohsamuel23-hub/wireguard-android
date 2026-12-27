@@ -57,6 +57,12 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val firebaseApp = com.google.firebase.FirebaseApp.initializeApp(this)
+        if (firebaseApp != null && com.google.firebase.auth.FirebaseAuth.getInstance(firebaseApp).currentUser == null) {
+            startActivity(Intent(this, NexusPhoneAuthActivity::class.java))
+            finish()
+            return
+        }
         setContentView(R.layout.main_activity)
         actionBar = supportActionBar
         isTwoPaneLayout = findViewById<View?>(R.id.master_detail_wrapper) != null
