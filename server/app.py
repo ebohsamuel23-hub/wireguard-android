@@ -381,3 +381,12 @@ async def stripe_test_webhook(request: Request):
         return process_verified_webhook(payload, signature)
     except StripeCheckoutError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+from .markets import get_payment_markets
+
+
+@app.get("/payments/markets")
+def public_payment_markets():
+    """Liste les marchés et opérateurs prévus, sans prétendre activer les paiements."""
+    return get_payment_markets()
