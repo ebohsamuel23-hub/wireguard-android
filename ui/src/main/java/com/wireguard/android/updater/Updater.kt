@@ -377,7 +377,7 @@ object Updater {
          * I kindly ask that you actually think about what you're doing more globally,
          * and instead remove this entire file from your project. Thank you very much! */
         if (!context.packageName.startsWith("com.wireguard."))
-            throw RuntimeException("Too much code got copy and pasted")
+            return // NEXUS must not run the WireGuard updater.
 
         if (installerIsGooglePlay(context))
             return
