@@ -58,6 +58,8 @@ def _settings(country_code):
         raise MomoError("La migration MTN de ce pays n'est pas confirmée comme terminée.")
     if os.getenv("NEXUS_MTN_MOMO_ENABLED", "").lower() != "true":
         raise MomoError("Le connecteur MTN reste désactivé.")
+    if os.getenv("NEXUS_MTN_MOMO_LIVE_APPROVED", "").lower() != "true":
+        raise MomoError("L'activation des paiements MTN en production n'a pas été approuvée.")
     prefix = "MTN_MOMO_" + code + "_"
     values = {
         "user_id": os.getenv(prefix + "USER_ID", "").strip(),
@@ -189,7 +191,10 @@ def get_readiness():
         credentials_present = all(os.getenv(prefix + key, "").strip()
                                   for key in ("USER_ID", "CREDENTIAL_TOKEN", "SUBSCRIPTION_KEY"))
         live = PLATFORM_STATUS[code] == "platform_live"
-        enabled = os.getenv("NEXUS_MTN_MOMO_ENABLED", "").lower() == "true"
+        enabled = (
+            os.getenv("NEXUS_MTN_MOMO_ENABLED", "").lower() == "true"
+            and os.getenv("NEXUS_MTN_MOMO_LIVE_APPROVED", "").lower() == "true"
+        )
         markets[code] = {
             "platform_status": PLATFORM_STATUS[code],
             "credentials_present": credentials_present,

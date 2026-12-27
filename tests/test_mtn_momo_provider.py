@@ -15,6 +15,7 @@ class MtnMomoConfigurationTests(unittest.TestCase):
     def test_live_market_requires_explicit_enable_and_country_credentials(self):
         env = {
             "NEXUS_MTN_MOMO_ENABLED": "true",
+            "NEXUS_MTN_MOMO_LIVE_APPROVED": "true",
             "MTN_MOMO_CM_USER_ID": "merchant-user",
             "MTN_MOMO_CM_CREDENTIAL_TOKEN": "credential",
             "MTN_MOMO_CM_SUBSCRIPTION_KEY": "subscription",
@@ -23,6 +24,17 @@ class MtnMomoConfigurationTests(unittest.TestCase):
             code, target, credentials = mtn_momo._settings("cm")
         self.assertEqual((code, target), ("CM", "mtncameroon"))
         self.assertEqual(credentials["user_id"], "merchant-user")
+
+    def test_live_requests_require_separate_production_approval(self):
+        env = {
+            "NEXUS_MTN_MOMO_ENABLED": "true",
+            "MTN_MOMO_CM_USER_ID": "merchant-user",
+            "MTN_MOMO_CM_CREDENTIAL_TOKEN": "credential",
+            "MTN_MOMO_CM_SUBSCRIPTION_KEY": "subscription",
+        }
+        with patch.dict("os.environ", env, clear=True):
+            with self.assertRaises(mtn_momo.MomoError):
+                mtn_momo._settings("CM")
 
     def test_missing_credentials_fail_closed(self):
         with patch.dict("os.environ", {"NEXUS_MTN_MOMO_ENABLED": "true"}, clear=True):
@@ -37,6 +49,7 @@ class MtnMomoConfigurationTests(unittest.TestCase):
     def test_readiness_does_not_expose_secret_values(self):
         env = {
             "NEXUS_MTN_MOMO_ENABLED": "true",
+            "NEXUS_MTN_MOMO_LIVE_APPROVED": "true",
             "MTN_MOMO_CM_USER_ID": "secret-user",
             "MTN_MOMO_CM_CREDENTIAL_TOKEN": "secret-token",
             "MTN_MOMO_CM_SUBSCRIPTION_KEY": "secret-key",
@@ -49,6 +62,7 @@ class MtnMomoConfigurationTests(unittest.TestCase):
     def test_request_to_pay_uses_current_platform_headers_and_local_currency(self):
         env = {
             "NEXUS_MTN_MOMO_ENABLED": "true",
+            "NEXUS_MTN_MOMO_LIVE_APPROVED": "true",
             "MTN_MOMO_CM_USER_ID": "merchant-user",
             "MTN_MOMO_CM_CREDENTIAL_TOKEN": "credential",
             "MTN_MOMO_CM_SUBSCRIPTION_KEY": "subscription",

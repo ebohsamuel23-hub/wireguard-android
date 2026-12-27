@@ -21,14 +21,15 @@ Routes :
 
 Le connecteur attend des identifiants distincts par pays, stockés uniquement dans les variables d'environnement du serveur :
 
-- NEXUS_MTN_MOMO_ENABLED : doit rester absent ou false tant que l'intégration n'a pas été validée.
+- NEXUS_MTN_MOMO_ENABLED : interrupteur technique, à laisser absent ou false par défaut.
+- NEXUS_MTN_MOMO_LIVE_APPROVED : seconde barrière obligatoire, à laisser absent ou false tant que la mise en production n'a pas été explicitement approuvée.
 - MTN_MOMO_CM_USER_ID, MTN_MOMO_CM_CREDENTIAL_TOKEN, MTN_MOMO_CM_SUBSCRIPTION_KEY (même structure pour chaque code pays MTN).
 
 Codes pays : CM, NG, GH, ZA, BJ, CI, CG, RW, ZM, SS, LR.
 
 La plateforme MTN One API utilise le nouvel identifiant marchand, le Credential Token, l'en-tête obligatoire X-Target-Environment et l'hôte momoapi.momo.africa. Les secrets ne doivent jamais être ajoutés au dépôt Git.
 
-Le code actuel vise l'hôte de production. Ne définis pas NEXUS_MTN_MOMO_ENABLED=true avant d'avoir reçu les accès marchands de MTN, réalisé une validation sandbox séparée, obtenu l'autorisation de mise en production et confirmé chaque marché avec l'opérateur.
+Le code actuel vise l'hôte de production. Ne définis jamais NEXUS_MTN_MOMO_ENABLED=true ni NEXUS_MTN_MOMO_LIVE_APPROVED=true avant d'avoir reçu les accès marchands de MTN, réalisé une validation sandbox séparée, obtenu l'autorisation de mise en production et confirmé chaque marché avec l'opérateur. Le connecteur de cette branche pointe vers l'hôte de production et n'est pas un environnement sandbox.
 
 Lorsqu'une demande MTN est acceptée, elle reste pending. Le moniteur consulte le statut authentifié toutes les 30 secondes. Le forfait n'est marqué payé qu'après confirmation SUCCESSFUL et concordance de la référence, du montant et de la devise. La mise à jour est idempotente. Si la clé WireGuard du compte n'est pas encore liée, le paiement peut être payé mais le compte reste inactif jusqu'à l'association de la clé.
 
