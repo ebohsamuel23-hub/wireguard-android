@@ -68,6 +68,9 @@ def run_expiration_check():
         result["database_error"] = True
         return result
 
+    payment_result = _poll_pending_mtn_payments()
+    result.update(payment_result)
+
     try:
         peers = {peer["public_key"]: peer for peer in get_peers()}
         result["wireguard_available"] = True
@@ -105,12 +108,9 @@ def run_expiration_check():
         except Exception:
             logger.exception("Erreur de suivi du quota pour l'utilisateur %s.", user["id"])
 
-    payment_result = _poll_pending_mtn_payments()
-    result.update(payment_result)
-
     if result["expired_users"] or result["peers_disabled"] or result["payment_activations"]:
-        logger.info("NEXUS : %s forfait(s) expiré(s), %s peer(s) retiré(s).",
-                    result["expired_users"], result["peers_disabled"])
+        logger.info("NEXUS : %s forfait(s) expiré(s), %s peer(s) retiré(s), %s paiement(s) activé(s).",
+                    result["expired_users"], result["peers_disabled"], result["payment_activations"])
     return result
 
 
