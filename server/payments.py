@@ -36,9 +36,6 @@ def get_payment_readiness():
     """État technique par fournisseur et par marché, sans exposer les secrets."""
     mtn_markets = mtn_momo.get_readiness()
     mtn_configured = any(item["configured"] for item in mtn_markets.values())
-    orange_credentials = bool(os.getenv("ORANGE_MONEY_MERCHANT_ID")) and bool(
-        os.getenv("ORANGE_MONEY_API_TOKEN")
-    )
     return {
         "real_payments_enabled": False,
         "providers": {
@@ -54,7 +51,7 @@ def get_payment_readiness():
             PaymentProvider.ORANGE_MONEY.value: {
                 "enabled": False,
                 "mode": "disabled",
-                "credentials_present": orange_credentials,
+                "credentials_present": False,
                 "api_integration": "awaiting_country_merchant_api_contract",
                 "signature_verification": "not_implemented",
                 "activation_gate": "merchant_approval_and_official_api_credentials_required",
@@ -139,7 +136,7 @@ def create_payment_request(user_id: int, amount: int, provider: str,
                 "NEXUS " + plan_code, "Forfait NEXUS",
             )
             submission_status = "accepted_pending_customer_confirmation"
-        except PaymentError:
+        except (PaymentError, mtn_momo.MomoError):
             # Une coupure réseau peut survenir après acceptation par MTN.
             # Garder la transaction en attente et réconcilier avec la même référence.
             submission_status = "submission_unknown_check_status"
@@ -183,9 +180,12 @@ def sync_mtn_payment_status(reference: str):
         return {"reference": reference, "status": "paid", "already_processed": True}
     if not payment.get("country_code") or not payment.get("provider_reference"):
         raise PaymentError("Aucune demande MTN n'a été envoyée pour cette transaction.")
-    result = mtn_momo.get_request_status(
-        payment["country_code"], payment["provider_reference"]
-    )
+    try:
+        result = mtn_momo.get_request_status(
+            payment["country_code"], payment["provider_reference"]
+        )
+    except mtn_momo.MomoError as exc:
+        raise PaymentError(str(exc)) from exc
     if result["status"] == PaymentStatus.PENDING.value:
         return {"reference": reference, "status": "pending"}
     if result["status"] == PaymentStatus.FAILED.value:
@@ -198,7 +198,15 @@ def sync_mtn_payment_status(reference: str):
         return {"reference": reference, "status": "failed"}
 
     quote = get_market_plan_price(payment["country_code"], payment["plan_code"])
+    from decimal import Decimal, InvalidOperation
+    try:
+        provider_amount = Decimal(str(result.get("amount", "")))
+    except InvalidOperation:
+        provider_amount = None
     if (result["status"] != PaymentStatus.PAID.value
+            or provider_amount != Decimal(payment["amount"])
+            or result.get("currency") != payment["currency"]
+            or result.get("external_id") != payment["provider_reference"]
             or quote["amount"] != payment["amount"]
             or quote["currency"] != payment["currency"]):
         raise PaymentError("Les détails du paiement MTN ne correspondent pas au forfait NEXUS.")
