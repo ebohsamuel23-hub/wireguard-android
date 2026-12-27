@@ -4,30 +4,77 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d18">
-  <meta name="description" content="Téléchargement officiel de l'application NEXUS pour Android.">
-  <title>NEXUS — Télécharger</title>
+  <meta name="description" content="Découvrez les forfaits NEXUS et téléchargez l'application Android.">
+  <title>NEXUS — Forfaits</title>
   <style>
-    :root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#263650;--blue:#3fa9f5;--purple:#8e5cf7;--muted:#a9b7ca}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#18294b 0,transparent 45%),var(--bg);color:#f7f9ff;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:grid;place-items:center;padding:24px}
-    main{width:min(100%,560px)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}.mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;font-weight:900;font-size:23px;box-shadow:0 8px 32px #3fa9f544}.brand strong{letter-spacing:.16em;font-size:19px}.brand small{display:block;color:var(--muted);letter-spacing:0}
-    .card{background:linear-gradient(160deg,#131e32,#0f1727);border:1px solid var(--line);border-radius:24px;padding:clamp(24px,6vw,38px);box-shadow:0 24px 80px #0006}
-    .eyebrow{color:#86caff;text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:750}h1{font-size:clamp(34px,8vw,48px);line-height:1.05;margin:12px 0}p{color:var(--muted)}.button{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin:26px 0 12px;padding:14px 20px;border-radius:15px;background:linear-gradient(100deg,var(--blue),var(--purple));color:#fff;text-decoration:none;font-weight:800;font-size:17px;box-shadow:0 10px 30px #3fa9f533}.button:focus-visible{outline:3px solid white;outline-offset:4px}.meta{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.pill{border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:#d6e2f3;font-size:12px}.notice{border-left:3px solid var(--blue);padding:10px 14px;background:#0b1423;border-radius:0 10px 10px 0;font-size:13px}.notice strong{color:#fff}.steps{padding-left:20px;color:var(--muted);font-size:14px}.footer{text-align:center;color:#75849b;font-size:12px;margin:18px 0}
+    :root{color-scheme:dark;--bg:#080d18;--panel:#111b2e;--panel2:#0d1728;--line:#263a56;--blue:#3fa9f5;--cyan:#43d5ff;--purple:#8e5cf7;--muted:#a9b8ce}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0%,#1b3156 0,transparent 38%),radial-gradient(ellipse at 0% 35%,#171b3a 0,transparent 34%),var(--bg);color:#f7f9ff;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:28px 16px 48px}
+    main{width:min(100%,760px);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 26px}.brand{display:flex;align-items:center;gap:12px}.mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;font-size:25px;font-weight:950;box-shadow:0 8px 32px #3fa9f544}.brand strong{font-size:19px;letter-spacing:.15em}.brand small{display:block;color:var(--muted);font-size:12px}.download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;font-weight:800;background:linear-gradient(100deg,var(--blue),var(--purple));border-radius:13px;padding:11px 17px;box-shadow:0 8px 26px #3fa9f533}
+    .hero{padding:clamp(24px,6vw,42px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,#15243b,#10192b 72%);box-shadow:0 24px 70px #0005;margin-bottom:28px}.eyebrow{color:#82caff;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:850}.hero h1{font-size:clamp(34px,7vw,52px);line-height:1.06;margin:10px 0 12px;letter-spacing:-.04em}.hero p{color:var(--muted);max-width:520px;margin:0}.hero .download{margin-top:22px;padding:14px 22px;font-size:16px}
+    .section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 2px 12px}.section-title h2{font-size:22px;margin:0}.section-title span{font-size:12px;color:var(--muted)}
+    .group{border:1px solid var(--line);border-radius:19px;background:linear-gradient(160deg,#121e31,#0e1727);padding:17px;margin:0 0 12px}.group h3{font-size:17px;color:#b49aff;margin:0 0 12px;letter-spacing:.01em}.plans{display:grid;gap:9px}.plan{display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid #263650;border-radius:13px;background:#0a1423}.price{font-size:18px;font-weight:850;color:#fff;white-space:nowrap}.info{color:#c4d3e8;font-size:14px}.plan .download{font-size:12px;padding:9px 11px;white-space:nowrap;border-radius:10px}.note{color:#8fa2bd;text-align:center;font-size:12px;margin:24px 0 0}
+    a:focus-visible{outline:3px solid white;outline-offset:3px}
+    @media(max-width:520px){body{padding:20px 12px 36px}.top{align-items:flex-start}.top>.download{font-size:12px;padding:10px}.plan{grid-template-columns:68px minmax(0,1fr);gap:5px 10px}.price{font-size:16px}.plan .download{grid-column:1/-1;justify-self:stretch;margin-top:5px}.plan .info{font-size:13px}}
   </style>
 </head>
 <body>
 <main>
-  <div class="brand"><div class="mark">N</div><div><strong>NEXUS</strong><small>Beyond connection.</small></div></div>
-  <section class="card">
+  <header class="top">
+    <div class="brand"><div class="mark">N</div><div><strong>NEXUS</strong><small>Ta connexion, sécurisée.</small></div></div>
+    <a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a>
+  </header>
+
+  <section class="hero">
     <div class="eyebrow">Application Android</div>
-    <h1>Votre connexion.<br>Votre contrôle.</h1>
-    <p>Téléchargez la version de test de NEXUS directement sur votre appareil Android.</p>
-    <div class="meta"><span class="pill">Android 7.0+</span><span class="pill">Version de test</span><span class="pill">Fichier APK</span></div>
-    <a class="button" href="./downloads/NEXUS-debug.apk" download="NEXUS.apk">Télécharger NEXUS</a>
-    <div class="notice"><strong>Après le téléchargement :</strong> ouvrez le fichier APK depuis vos notifications ou le dossier Téléchargements. Android affichera sa demande de confirmation d'installation. Si Android bloque l'installation, vérifiez l'autorisation « Installer des applications inconnues » pour votre navigateur ou gestionnaire de fichiers.</div>
-    <ol class="steps"><li>Appuyez sur « Télécharger NEXUS ».</li><li>Ouvrez le fichier téléchargé.</li><li>Confirmez l'installation proposée par Android.</li></ol>
-    <p style="font-size:12px">Cette version est une version de test. Android peut afficher un avertissement de sécurité pour une application installée en dehors du Play Store.</p>
+    <h1>Choisis ton forfait.<br>Garde le contrôle.</h1>
+    <p>Retrouve ici les mêmes forfaits que dans l'application NEXUS. Pour commencer, télécharge l'application sur ton appareil Android.</p>
+    <a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a>
   </section>
-  <div class="footer">NEXUS · Téléchargement Android</div>
+
+  <div class="section-title"><h2>Nos forfaits</h2><span>Offres disponibles dans NEXUS</span></div>
+
+  <section class="group">
+    <h3>24 heures</h3>
+    <div class="plans">
+      <div class="plan"><span class="price">50F</span><span class="info">100 Mo · 24 heures</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+      <div class="plan"><span class="price">100F</span><span class="info">200 Mo · 24 heures</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h3>3 jours</h3>
+    <div class="plans">
+      <div class="plan"><span class="price">150F</span><span class="info">300 Mo · 3 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+      <div class="plan"><span class="price">200F</span><span class="info">400 Mo · 3 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+      <div class="plan"><span class="price">250F</span><span class="info">500 Mo · 3 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h3>30 jours</h3>
+    <div class="plans">
+      <div class="plan"><span class="price">350F</span><span class="info">1 Go · 30 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+      <div class="plan"><span class="price">700F</span><span class="info">2 Go · 30 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+      <div class="plan"><span class="price">1050F</span><span class="info">3 Go · 30 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+      <div class="plan"><span class="price">1400F</span><span class="info">4 Go · 30 jours</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h3>Illimité</h3>
+    <div class="plans">
+      <div class="plan"><span class="price">2500F</span><span class="info">Illimité · 30 jours · 50 Go max</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h3>Nuit (00h à 6h)</h3>
+    <div class="plans">
+      <div class="plan"><span class="price">250F</span><span class="info">3 Go · 1 nuit</span><a class="download" href="https://github.com/ebohsamuel23-hub/wireguard-android/releases/download/nexus-android-backend-latest/NEXUS-backend.apk">Télécharger NEXUS</a></div>
+    </div>
+  </section>
+
+  <p class="note">NEXUS · Téléchargement Android</p>
 </main>
 </body>
 </html>
