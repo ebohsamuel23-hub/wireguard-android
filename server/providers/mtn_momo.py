@@ -175,6 +175,9 @@ def get_request_status(country_code, provider_reference):
         "provider_reference": reference,
         "status": mapped,
         "reason": data.get("reason"),
+        "amount": data.get("amount"),
+        "currency": data.get("currency"),
+        "external_id": data.get("externalId"),
     }
 
 
