@@ -32,7 +32,7 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
 
     private fun handleBackPressed() {
         val backStackEntries = supportFragmentManager.backStackEntryCount
-        // If the two-pane layout does not have an editor open, going back should exit the app.
+        // If the two-pane layout is in two-pane layout at the detail view, going back should exit the app.
         if (isTwoPaneLayout && backStackEntries <= 1) {
             finish()
             return
@@ -58,7 +58,10 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val firebaseApp = com.google.firebase.FirebaseApp.initializeApp(this)
-        if (firebaseApp != null && com.google.firebase.auth.FirebaseAuth.getInstance(firebaseApp).currentUser == null) {
+        // Fail closed: without Firebase configuration, never expose the VPN interface.
+        if (firebaseApp == null ||
+            com.google.firebase.auth.FirebaseAuth.getInstance(firebaseApp).currentUser == null
+        ) {
             startActivity(Intent(this, NexusPhoneAuthActivity::class.java))
             finish()
             return
