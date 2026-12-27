@@ -2,14 +2,17 @@
 
 import asyncio
 import logging
+import time
 
-from .database import expire_due_plans, get_linked_users, record_peer_usage
+from .database import (expire_due_plans, get_linked_users, record_peer_usage,\n                       get_pending_mtn_payments)
 from .wireguard import get_peers, disable_peer, WireGuardError, WireGuardNotConfigured
 
 logger = logging.getLogger("nexus.scheduler")
 CHECK_INTERVAL = 5
 _scheduler_task = None
 _running = False
+_last_payment_poll = 0.0
+PAYMENT_POLL_INTERVAL = 30
 
 
 def _disable_expired(public_keys):
@@ -24,10 +27,37 @@ def _disable_expired(public_keys):
     return removed
 
 
+def _poll_pending_mtn_payments():
+    """Réconcilier les demandes MTN par statut API authentifié, sans callback non signé."""
+    global _last_payment_poll
+    now = time.monotonic()
+    if now - _last_payment_poll < PAYMENT_POLL_INTERVAL:
+        return {"payment_checks": 0, "payment_activations": 0}
+    _last_payment_poll = now
+    try:
+        pending = get_pending_mtn_payments()
+    except Exception:
+        logger.exception("Impossible de charger les paiements MTN en attente.")
+        return {"payment_checks": 0, "payment_activations": 0}
+    checked = activated = 0
+    from .payments import sync_mtn_payment_status
+    for payment in pending:
+        try:
+            result = sync_mtn_payment_status(payment["transaction_id"])
+            checked += 1
+            if result.get("status") == "paid" and not result.get("already_processed"):
+                activated += 1
+        except Exception:
+            # Une panne fournisseur ne doit ni confirmer ni annuler la transaction.
+            logger.exception("Synchronisation MTN impossible pour %s.", payment["transaction_id"])
+    return {"payment_checks": checked, "payment_activations": activated}
+
+
 def run_expiration_check():
     """Synchroniser les compteurs WireGuard et couper les forfaits épuisés."""
     result = {"expired_users": 0, "peers_disabled": 0, "usage_updates": 0,
-              "wireguard_available": False}
+              "wireguard_available": False, "payment_checks": 0,
+              "payment_activations": 0}
     try:
         expired = expire_due_plans()
         result["expired_users"] = expired.get("expired_users", 0)
@@ -74,7 +104,10 @@ def run_expiration_check():
         except Exception:
             logger.exception("Erreur de suivi du quota pour l'utilisateur %s.", user["id"])
 
-    if result["expired_users"] or result["peers_disabled"]:
+    payment_result = _poll_pending_mtn_payments()
+    result.update(payment_result)
+
+    if result["expired_users"] or result["peers_disabled"] or result["payment_activations"]:
         logger.info("NEXUS : %s forfait(s) expiré(s), %s peer(s) retiré(s).",
                     result["expired_users"], result["peers_disabled"])
     return result
