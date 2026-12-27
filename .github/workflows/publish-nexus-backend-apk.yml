@@ -32,7 +32,7 @@ jobs:
           ref: ${{ github.sha }}
           submodules: recursive
 
-      - name: Confirm source branch and commit
+      - name: Confirm backend source branch and commit
         run: |
           set -euo pipefail
           test "$GITHUB_REF_NAME" = "nexus-backend-dev"
