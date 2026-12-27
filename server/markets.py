@@ -50,12 +50,6 @@ MARKETS = (
         "providers": ("mtn_momo",),
     },
     {
-        "country_code": "UG",
-        "country": "Ouganda",
-        "currency": "UGX",
-        "providers": ("mtn_momo",),
-    },
-    {
         "country_code": "RW",
         "country": "Rwanda",
         "currency": "RWF",
