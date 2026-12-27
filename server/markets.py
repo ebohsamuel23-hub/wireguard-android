@@ -150,6 +150,14 @@ def get_market_plan_price(country_code, plan_code):
             "price_status": "local_price_required"}
 
 
+MTN_PLATFORM_STATUS = {
+    "CM": "platform_live", "NG": "platform_migration_in_progress",
+    "GH": "platform_live", "ZA": "platform_live", "BJ": "platform_live",
+    "CI": "platform_live", "CG": "platform_live", "RW": "platform_live",
+    "ZM": "platform_live", "SS": "platform_migration_in_progress",
+    "LR": "platform_live",
+}
+
 def get_payment_markets():
     """Retourner le catalogue public sans exposer de secrets."""
     return {
