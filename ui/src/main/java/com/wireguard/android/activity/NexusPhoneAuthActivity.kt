@@ -5,6 +5,8 @@
 package com.wireguard.android.activity
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -29,6 +31,23 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
     private lateinit var sendButton: Button
     private lateinit var verifyButton: Button
     private var verificationId: String? = null
+    private var resendToken: PhoneAuthProvider.ForceResendingToken? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var resendAvailableAt = 0L
+    private val resendTicker = object : Runnable {
+        override fun run() {
+            val remaining = (resendAvailableAt - System.currentTimeMillis() + 999L) / 1000L
+            if (remaining <= 0L) {
+                sendButton.isEnabled = true
+                sendButton.text = "Renvoyer le code SMS"
+            } else {
+                sendButton.isEnabled = false
+                sendButton.text = "Renvoyer dans " + (remaining / 60) + ":" +
+                    (remaining % 60).toString().padStart(2, '0')
+                mainHandler.postDelayed(this, 1000L)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,12 +102,13 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
         setContentView(content)
     }
 
-    private fun requestCode() {
+    private fun requestCode(token: PhoneAuthProvider.ForceResendingToken? = null) {
         val phone = phoneInput.text.toString().trim()
         if (!PHONE_PATTERN.matches(phone)) {
             status.text = "Numéro invalide. Utilise le format international, par exemple +12345678900."
             return
         }
+        if (token != null && resendAvailableAt > System.currentTimeMillis()) return
         sendButton.isEnabled = false
         status.text = "Demande d’envoi du SMS…"
         val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
@@ -98,6 +118,7 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
 
             override fun onVerificationFailed(exception: FirebaseException) {
                 sendButton.isEnabled = true
+                sendButton.text = if (verificationId == null) "Envoyer le code SMS" else "Renvoyer le code SMS"
                 status.text = "Impossible d’envoyer le SMS : " +
                     (exception.localizedMessage ?: "erreur Firebase")
             }
@@ -107,10 +128,13 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
                 token: PhoneAuthProvider.ForceResendingToken
             ) {
                 verificationId = id
+                resendToken = token
                 codeInput.visibility = View.VISIBLE
                 verifyButton.visibility = View.VISIBLE
-                sendButton.isEnabled = true
-                status.text = "Code envoyé. Vérifie tes SMS."
+                resendAvailableAt = System.currentTimeMillis() + RESEND_DELAY_MS
+                mainHandler.removeCallbacks(resendTicker)
+                mainHandler.post(resendTicker)
+                status.text = "Code envoyé. Tu pourras en demander un nouveau dans 2 minutes."
             }
         }
         val options = PhoneAuthOptions.newBuilder(auth)
@@ -119,7 +143,11 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
             .setActivity(this)
             .setCallbacks(callbacks)
             .build()
-        PhoneAuthProvider.verifyPhoneNumber(options)
+        if (token != null) {
+            PhoneAuthProvider.verifyPhoneNumber(options, token)
+        } else {
+            PhoneAuthProvider.verifyPhoneNumber(options)
+        }
     }
 
     private fun verifyCode() {
@@ -149,6 +177,11 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        mainHandler.removeCallbacks(resendTicker)
+        super.onDestroy()
+    }
+
     private fun showConfigurationError() {
         setContentView(TextView(this).apply {
             text = "La configuration Firebase de NEXUS est manquante. L’authentification SMS n’est pas encore activée."
@@ -169,6 +202,7 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
         matchWidth().apply { topMargin = dp(14) }
 
     companion object {
+        private const val RESEND_DELAY_MS = 120_000L
         private val PHONE_PATTERN = Regex("^\\+[1-9][0-9]{7,14}$")
     }
 }
