@@ -81,7 +81,7 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
         content.addView(phoneInput, withTopMargin())
         sendButton = Button(this).apply {
             text = "Envoyer le code SMS"
-            setOnClickListener { requestCode() }
+            setOnClickListener { requestCode(resendToken) }
         }
         content.addView(sendButton, withTopMargin())
         codeInput = EditText(this).apply {
