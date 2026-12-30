@@ -32,6 +32,7 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
     private lateinit var verifyButton: Button
     private var verificationId: String? = null
     private var resendToken: PhoneAuthProvider.ForceResendingToken? = null
+    private var requestedPhone: String? = null
     private val mainHandler = Handler(Looper.getMainLooper())
     private var resendAvailableAt = 0L
     private val resendTicker = object : Runnable {
@@ -108,7 +109,17 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
             status.text = "Numéro invalide. Utilise le format international, par exemple +12345678900."
             return
         }
-        if (token != null && resendAvailableAt > System.currentTimeMillis()) return
+        if (requestedPhone != null && requestedPhone != phone) {
+            verificationId = null
+            resendToken = null
+            codeInput.visibility = View.GONE
+            verifyButton.visibility = View.GONE
+            codeInput.text.clear()
+            mainHandler.removeCallbacks(resendTicker)
+            resendAvailableAt = 0L
+        }
+        val effectiveToken = if (requestedPhone == phone) token else null
+        if (effectiveToken != null && resendAvailableAt > System.currentTimeMillis()) return
         sendButton.isEnabled = false
         status.text = "Demande d’envoi du SMS…"
         val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
@@ -128,6 +139,7 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
                 token: PhoneAuthProvider.ForceResendingToken
             ) {
                 verificationId = id
+                requestedPhone = phone
                 resendToken = token
                 codeInput.visibility = View.VISIBLE
                 verifyButton.visibility = View.VISIBLE
@@ -143,8 +155,8 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
             .setActivity(this)
             .setCallbacks(callbacks)
             .build()
-        if (token != null) {
-            PhoneAuthProvider.verifyPhoneNumber(options, token)
+        if (effectiveToken != null) {
+            PhoneAuthProvider.verifyPhoneNumber(options, effectiveToken)
         } else {
             PhoneAuthProvider.verifyPhoneNumber(options)
         }
