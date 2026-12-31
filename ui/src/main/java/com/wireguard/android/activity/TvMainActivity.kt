@@ -122,6 +122,15 @@ class TvMainActivity : AppCompatActivity() {
             }
         }
         super.onCreate(savedInstanceState)
+        val firebaseApp = com.google.firebase.FirebaseApp.initializeApp(this)
+        // Apply the same phone-authentication gate to the Android TV entry point.
+        if (firebaseApp == null ||
+            com.google.firebase.auth.FirebaseAuth.getInstance(firebaseApp).currentUser == null
+        ) {
+            startActivity(Intent(this, NexusPhoneAuthActivity::class.java))
+            finish()
+            return
+        }
         binding = TvActivityBinding.inflate(layoutInflater)
         lifecycleScope.launch {
             binding.tunnels = Application.getTunnelManager().getTunnels()
