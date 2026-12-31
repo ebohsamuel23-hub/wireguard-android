@@ -149,17 +149,15 @@ class NexusPhoneAuthActivity : AppCompatActivity() {
                 status.text = "Code envoyé. Tu pourras en demander un nouveau dans 2 minutes."
             }
         }
-        val options = PhoneAuthOptions.newBuilder(auth)
+        val optionsBuilder = PhoneAuthOptions.newBuilder(auth)
             .setPhoneNumber(phone)
             .setTimeout(60L, TimeUnit.SECONDS)
             .setActivity(this)
             .setCallbacks(callbacks)
-            .build()
         if (effectiveToken != null) {
-            PhoneAuthProvider.verifyPhoneNumber(options, effectiveToken)
-        } else {
-            PhoneAuthProvider.verifyPhoneNumber(options)
+            optionsBuilder.setForceResendingToken(effectiveToken)
         }
+        PhoneAuthProvider.verifyPhoneNumber(optionsBuilder.build())
     }
 
     private fun verifyCode() {
