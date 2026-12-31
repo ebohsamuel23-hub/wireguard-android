@@ -1,6 +1,7 @@
 name: Build and publish signed NEXUS backend-branch APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [nexus-backend-dev]
     paths:
