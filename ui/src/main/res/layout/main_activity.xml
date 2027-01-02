@@ -2,11 +2,13 @@
   ~ Copyright © 2017-2025 WireGuard LLC. All Rights Reserved.
   ~ SPDX-License-Identifier: Apache-2.0
   -->
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main_activity_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#080D1B"
     android:fitsSystemWindows="true"
     tools:context=".activity.MainActivity">
 
@@ -14,6 +16,55 @@
         android:id="@+id/list_detail_container"
         android:name="com.wireguard.android.fragment.TunnelListFragment"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:tag="LIST" />
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <LinearLayout
+        android:id="@+id/nexus_bottom_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="#10182A"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:id="@+id/nexus_nav_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:drawablePadding="2dp"
+            android:drawableTop="@drawable/ic_home"
+            android:text="Accueil"
+            android:textColor="#3FA9F5"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/nexus_nav_connection"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:drawablePadding="2dp"
+            android:drawableTop="@drawable/ic_network"
+            android:text="Connexion"
+            android:textColor="#9AA8C2"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/nexus_nav_notifications"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:drawablePadding="2dp"
+            android:drawableTop="@drawable/ic_notifications"
+            android:text="Notifications"
+            android:textColor="#9AA8C2"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>
