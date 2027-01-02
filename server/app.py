@@ -22,6 +22,17 @@ from .database import (
 )
 
 from .auth import require_admin
+from .client_requests import (
+    init_client_requests,
+    create_client_request,
+    list_client_requests,
+    link_client_request,
+    authenticate_client_token,
+)
+from .database import get_user_notifications, mark_notification_read
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import Security
+
 from .wireguard import (
     get_peer,
     get_server_status,
@@ -40,6 +51,7 @@ async def lifespan(app: FastAPI):
     """Initialisation et arrêt du backend."""
 
     init_db()
+    init_client_requests()
     expire_due_plans()
 
     await start_scheduler()
@@ -420,3 +432,72 @@ def admin_sync_payment(reference: str, admin=Depends(require_admin)):
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
+
+
+# Demandes client : numéro + e-mail, sans envoi de SMS ni d'e-mail automatique.
+class ClientRequestCreate(BaseModel):
+    phone_number: str = Field(min_length=6, max_length=25)
+    email: str = Field(min_length=5, max_length=254)
+
+
+class ClientRequestLink(BaseModel):
+    user_id: int = Field(gt=0)
+
+
+client_bearer = HTTPBearer(auto_error=False)
+
+
+@app.post("/client-requests", status_code=status.HTTP_201_CREATED)
+def public_create_client_request(data: ClientRequestCreate):
+    try:
+        return create_client_request(data.phone_number, data.email)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/admin/client-requests")
+def admin_list_client_requests(admin=Depends(require_admin)):
+    return list_client_requests()
+
+
+@app.post("/admin/client-requests/{request_id}/link")
+def admin_link_client_request(
+    request_id: int,
+    data: ClientRequestLink,
+    admin=Depends(require_admin),
+):
+    try:
+        return link_client_request(request_id, data.user_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+def require_client(
+    credentials: HTTPAuthorizationCredentials = Security(client_bearer),
+):
+    if credentials is None:
+        raise HTTPException(status_code=401, detail="Jeton client requis")
+    user_id = authenticate_client_token(credentials.credentials)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Jeton client invalide")
+    return user_id
+
+
+@app.get("/client/notifications")
+def client_notifications(user_id: int = Depends(require_client)):
+    return get_user_notifications(user_id)
+
+
+class NotificationRead(BaseModel):
+    notification_id: int = Field(gt=0)
+
+
+@app.post("/client/notifications/read")
+def client_mark_notification_read(
+    data: NotificationRead,
+    user_id: int = Depends(require_client),
+):
+    changed = mark_notification_read(user_id, data.notification_id)
+    if not changed:
+        raise HTTPException(status_code=404, detail="Notification introuvable ou déjà lue")
+    return {"success": True}
