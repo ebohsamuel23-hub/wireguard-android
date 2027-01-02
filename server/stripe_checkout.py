@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-from .database import get_connection, get_user, record_payment
+from .database import get_connection, get_user, record_payment, add_notification_event
 from .payments import generate_payment_reference
 from .quota import PLANS, TZ, fenetre_nuit
 
@@ -152,6 +152,16 @@ def process_verified_webhook(payload: bytes, signature_header: str):
                used_bytes = 0, active = ? WHERE id = ?""",
             (plan_code, expires.isoformat(), plan.quota,
              1 if user["public_key"] else 0, user_id),
+        )
+        add_notification_event(
+            db, user_id, "payment_confirmed", "Paiement confirmé",
+            "Ton paiement NEXUS a été confirmé.",
+            "payment-confirmed:{}".format(payment["id"])
+        )
+        add_notification_event(
+            db, user_id, "plan_activated", "Forfait activé",
+            "Ton forfait {} est maintenant pris en compte.".format(plan_code),
+            "plan-activated:{}".format(payment["id"])
         )
         db.commit()
     return {
