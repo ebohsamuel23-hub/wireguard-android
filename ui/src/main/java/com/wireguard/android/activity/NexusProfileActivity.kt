@@ -1,6 +1,6 @@
 /*
  * NEXUS profile management.
- * Contact details and notification preferences are stored locally on this device.
+ * Contact details are submitted to the NEXUS backend for administrator approval.
  */
 package com.wireguard.android.activity
 
@@ -103,7 +103,7 @@ class NexusProfileActivity : AppCompatActivity() {
         }, withTopMargin(14))
 
         content.addView(TextView(this).apply {
-            text = "Tes coordonnées sont conservées sur cet appareil. Tes préférences de notification sont également enregistrées localement."
+            text = "Tes coordonnées sont transmises au backend NEXUS pour validation par l’administrateur. Aucun SMS ni e-mail automatique n’est envoyé."
             textSize = 12f
             setTextColor(Color.rgb(150, 166, 190))
         }, withTopMargin(18))
@@ -173,7 +173,7 @@ class NexusProfileActivity : AppCompatActivity() {
                 message = "Demande enregistrée (n° $requestId). Validation nécessaire dans NEXUS ADMIN. Aucun SMS ni e-mail envoyé."
                 saved = true
             } catch (error: Exception) {
-                message = "Synchronisation impossible : \${error.message ?: "erreur réseau"}"
+                message = "Synchronisation impossible : ${error.message ?: "erreur réseau"}"
             }
             val finalMessage = message
             val finalSaved = saved
