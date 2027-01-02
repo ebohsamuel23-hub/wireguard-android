@@ -162,6 +162,37 @@ class PaymentSafetyTests(unittest.TestCase):
         self.assertEqual(payments.get_payment_status(payment["reference"])["status"], "pending")
 
 
+    def test_verified_mtn_payment_creates_payment_and_activation_notifications(self):
+        import uuid
+        provider_ref = str(uuid.uuid4())
+        payment = payments.create_payment_request(
+            user_id=self.user["id"], amount=50,
+            provider=payments.PaymentProvider.MTN_MOMO.value,
+            phone_number="+237600000000", plan_code="24h_50", country_code="CM",
+        )
+        with database.get_connection() as db:
+            db.execute(
+                "UPDATE payments SET provider_reference = ? WHERE transaction_id = ?",
+                (provider_ref, payment["reference"]),
+            )
+            db.execute(
+                "UPDATE users SET public_key = ? WHERE id = ?",
+                ("N" * 43 + "=", self.user["id"]),
+            )
+            db.commit()
+        verified = {
+            "status": "paid", "amount": "50", "currency": "XAF",
+            "external_id": provider_ref,
+        }
+        with patch("server.payments.mtn_momo.get_request_status", return_value=verified):
+            payments.sync_mtn_payment_status(payment["reference"])
+        events = database.get_user_notifications(self.user["id"])
+        self.assertEqual(
+            {event["event_type"] for event in events},
+            {"payment_confirmed", "plan_activated"},
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
 
