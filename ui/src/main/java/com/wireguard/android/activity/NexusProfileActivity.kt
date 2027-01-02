@@ -1,7 +1,6 @@
 /*
  * NEXUS profile management.
  * Contact details and notification preferences are stored locally on this device.
- * No SMS or email verification is performed by this screen.
  */
 package com.wireguard.android.activity
 
@@ -101,7 +100,7 @@ class NexusProfileActivity : AppCompatActivity() {
         }, withTopMargin(14))
 
         content.addView(TextView(this).apply {
-            text = "Les coordonnées sont enregistrées sur cet appareil. Leur vérification par SMS ou e-mail n'est pas encore activée."
+            text = "Tes coordonnées sont conservées sur cet appareil. Tes préférences de notification sont également enregistrées localement."
             textSize = 12f
             setTextColor(Color.rgb(150, 166, 190))
         }, withTopMargin(18))
@@ -110,7 +109,7 @@ class NexusProfileActivity : AppCompatActivity() {
     }
 
     private fun saveProfile() {
-        val phone = phoneInput.text.toString().trim()
+        val phone = phoneInput.text.toString().trim().replace(Regex("[\\s().-]"), "")
         val email = emailInput.text.toString().trim()
         if (!PHONE_PATTERN.matches(phone)) {
             status.text = "Entre un numéro valide avec son indicatif international, par exemple +237..."
