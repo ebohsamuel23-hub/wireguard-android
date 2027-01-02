@@ -82,6 +82,11 @@ class StripeWebhookIntegrationTests(unittest.TestCase):
         self.assertEqual(user["quota_bytes"], 1_000_000_000)
         self.assertEqual(user["used_bytes"], 0)
         self.assertFalse(user["active"])
+        events = database.get_user_notifications(self.user["id"])
+        self.assertEqual(
+            {event["event_type"] for event in events},
+            {"payment_confirmed", "plan_activated"},
+        )
 
     def test_replayed_paid_event_is_idempotent(self):
         self._send_event()
