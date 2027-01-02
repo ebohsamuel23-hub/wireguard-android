@@ -4,6 +4,10 @@
   -->
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:key="settings">
+    <Preference
+        android:key="nexus_profile"
+        android:title="Mon profil"
+        android:summary="Modifier ton numéro, ton e-mail et tes notifications" />
     <com.wireguard.android.preference.VersionPreference
         android:icon="@mipmap/ic_launcher"
         android:key="version" />
