@@ -29,6 +29,7 @@ from .client_requests import (
     list_client_requests,
     link_client_request,
     authenticate_client_token,
+    get_client_phone_for_user,
 )
 from .database import get_user_notifications, mark_notification_read
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -503,3 +504,79 @@ def client_mark_notification_read(
     if not changed:
         raise HTTPException(status_code=404, detail="Notification introuvable ou déjà lue")
     return {"success": True}
+
+
+# Authenticated client checkout: the recipient is the phone already linked
+# to this account; the app cannot choose an arbitrary beneficiary or amount.
+import os
+import re
+from .markets import get_market_plan_price
+
+
+class ClientPaymentCreate(BaseModel):
+    provider: str = Field(min_length=3, max_length=30)
+    payer_phone_number: str = Field(min_length=6, max_length=25)
+    recipient_phone_number: str = Field(min_length=6, max_length=25)
+    plan_code: str = Field(min_length=1, max_length=50)
+    country_code: str = Field(default="CM", min_length=2, max_length=2)
+
+
+def _normalize_payment_phone(value):
+    return re.sub(r"[\s().-]", "", str(value))
+
+
+@app.post("/client/payments", status_code=status.HTTP_201_CREATED)
+def client_create_payment(
+    data: ClientPaymentCreate,
+    user_id: int = Depends(require_client),
+):
+    """Create a payment for the authenticated account; amount is server-calculated."""
+    if os.getenv("NEXUS_CLIENT_PAYMENTS_ENABLED", "").lower() != "true":
+        raise HTTPException(
+            status_code=503,
+            detail="Le paiement client reste désactivé jusqu'à la validation du serveur.",
+        )
+    registered_phone = get_client_phone_for_user(user_id)
+    if not registered_phone:
+        raise HTTPException(
+            status_code=409,
+            detail="Aucun numéro destinataire lié à ce compte NEXUS.",
+        )
+    if _normalize_payment_phone(data.recipient_phone_number) != _normalize_payment_phone(registered_phone):
+        raise HTTPException(
+            status_code=403,
+            detail="Le numéro destinataire doit être celui enregistré sur ce compte NEXUS.",
+        )
+    try:
+        quote = get_market_plan_price(data.country_code, data.plan_code)
+        if quote["amount"] is None:
+            raise HTTPException(
+                status_code=409,
+                detail="Le tarif local de ce forfait n'est pas encore configuré.",
+            )
+        return create_payment_request(
+            user_id=user_id,
+            amount=quote["amount"],
+            provider=data.provider,
+            phone_number=_normalize_payment_phone(data.payer_phone_number),
+            plan_code=data.plan_code,
+            country_code=data.country_code,
+        )
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except PaymentError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.get("/client/payments/{reference}")
+def client_payment_status(
+    reference: str,
+    user_id: int = Depends(require_client),
+):
+    """A client may only read transactions belonging to their own account."""
+    result = get_payment_status(reference)
+    if result.get("status") == "not_found" or result.get("user_id") != user_id:
+        raise HTTPException(status_code=404, detail="Paiement introuvable.")
+    return result

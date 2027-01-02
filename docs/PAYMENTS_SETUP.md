@@ -51,7 +51,9 @@ Le bénéficiaire est le compte marchand Orange configuré avec l'opérateur, pa
 - POST /admin/payments/{reference}/sync permet une synchronisation manuelle MTN.
 - Le moniteur serveur effectue aussi la synchronisation MTN automatique toutes les 30 secondes.
 - Les callbacks non authentifiés ne déclenchent jamais l'activation.
-- Le checkout client dans l'application Android n'est pas encore relié : il faut d'abord une authentification client dédiée. Ne jamais exposer le jeton administrateur dans l'application.
+- Le backend expose maintenant `POST /client/payments` et `GET /client/payments/{reference}`, protégés par le jeton client Bearer. Le compte destinataire est déduit du numéro enregistré dans la demande client liée ; un numéro destinataire arbitraire est refusé.
+- Le montant est recalculé côté serveur à partir du pays et du forfait : l'application ne peut pas imposer son propre montant.
+- Le checkout client est verrouillé par `NEXUS_CLIENT_PAYMENTS_ENABLED`, absent ou `false` par défaut. Ne le passer à `true` qu'après déploiement HTTPS, raccordement Android et validation des contrôles opérateur. Ne jamais exposer le jeton administrateur dans l'application.
 
 ## Conditions avant production
 
