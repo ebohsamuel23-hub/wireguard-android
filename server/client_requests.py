@@ -116,6 +116,18 @@ def link_client_request(request_id, user_id):
     }
 
 
+def get_client_phone_for_user(user_id):
+    """Numéro destinataire enregistré lors de la demande client liée au compte."""
+    with get_connection() as db:
+        row = db.execute(
+            """SELECT phone_number FROM client_requests
+               WHERE user_id = ? AND status = 'linked'
+               ORDER BY linked_at DESC, id DESC LIMIT 1""",
+            (user_id,)
+        ).fetchone()
+        return row["phone_number"] if row else None
+
+
 def authenticate_client_token(raw_token):
     if not isinstance(raw_token, str) or len(raw_token) < 32 or len(raw_token) > 256:
         return None
