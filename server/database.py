@@ -119,6 +119,25 @@ def init_db():
             db.execute("ALTER TABLE payments ADD COLUMN provider_reference TEXT")
 
         db.execute("""
+            CREATE TABLE IF NOT EXISTS notification_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                event_type TEXT NOT NULL,
+                title TEXT NOT NULL,
+                message TEXT NOT NULL,
+                event_key TEXT NOT NULL UNIQUE,
+                created_at TEXT NOT NULL,
+                read_at TEXT,
+                FOREIGN KEY(user_id) REFERENCES users(id)
+            )
+        """)
+
+        db.execute("""
+            CREATE INDEX IF NOT EXISTS idx_notifications_user_created
+            ON notification_events(user_id, created_at DESC)
+        """)
+
+        db.execute("""
             CREATE INDEX IF NOT EXISTS idx_users_active
             ON users(active)
         """)
@@ -139,6 +158,47 @@ def init_db():
         """)
 
         db.commit()
+
+
+
+def add_notification_event(db, user_id, event_type, title, message, event_key):
+    """Ajouter un événement de notification de façon idempotente."""
+    db.execute(
+        """INSERT OR IGNORE INTO notification_events
+           (user_id, event_type, title, message, event_key, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (user_id, event_type, title, message, event_key,
+         datetime.now(timezone.utc).isoformat())
+    )
+
+
+def get_user_notifications(user_id, limit=50):
+    """Lire les notifications d'un compte, les plus récentes d'abord."""
+    if not isinstance(user_id, int) or user_id <= 0:
+        raise ValueError("Identifiant utilisateur invalide")
+    limit = max(1, min(int(limit), 100))
+    with get_connection() as db:
+        rows = db.execute(
+            """SELECT id, event_type, title, message, created_at, read_at
+               FROM notification_events
+               WHERE user_id = ?
+               ORDER BY created_at DESC, id DESC
+               LIMIT ?""",
+            (user_id, limit)
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+
+def mark_notification_read(user_id, notification_id):
+    """Marquer comme lue uniquement une notification appartenant au compte."""
+    with get_connection() as db:
+        cursor = db.execute(
+            """UPDATE notification_events SET read_at = ?
+               WHERE id = ? AND user_id = ? AND read_at IS NULL""",
+            (datetime.now(timezone.utc).isoformat(), notification_id, user_id)
+        )
+        db.commit()
+        return cursor.rowcount > 0
 
 
 def create_user(username, plan_id, duration_hours=None):
@@ -374,6 +434,11 @@ def record_peer_usage(public_key, rx_bytes, tx_bytes):
         if expiry <= now:
             db.execute("UPDATE users SET active = 0, last_rx_bytes = ?, last_tx_bytes = ? WHERE id = ?",
                        (rx_bytes, tx_bytes, row["id"]))
+            add_notification_event(
+                db, row["id"], "plan_expired", "Forfait expiré",
+                "La durée de ton forfait NEXUS est terminée.",
+                "expiry:{}:{}".format(row["id"], row["expires_at"])
+            )
             db.commit()
             return {"matched": True, "user_id": row["id"], "active": False,
                     "should_disable": True, "reason": "duration_expired"}
@@ -394,6 +459,12 @@ def record_peer_usage(public_key, rx_bytes, tx_bytes):
                       last_rx_bytes = ?, last_tx_bytes = ? WHERE id = ?""",
             (used, int(active), rx_bytes, tx_bytes, row["id"])
         )
+        if not active:
+            add_notification_event(
+                db, row["id"], "quota_exhausted", "Forfait épuisé",
+                "Le quota de données de ton forfait NEXUS est atteint.",
+                "quota:{}:{}:{}".format(row["id"], row["expires_at"], row["quota_bytes"])
+            )
         db.commit()
         return {
             "matched": True, "user_id": row["id"], "active": active,
@@ -468,13 +539,27 @@ def expire_due_plans():
 
     with get_connection() as db:
         rows = db.execute(
-            """SELECT public_key FROM users
+            """SELECT id, public_key, plan_id, expires_at, used_bytes, quota_bytes
+               FROM users
                WHERE active = 1
-               AND (expires_at <= ? OR used_bytes >= quota_bytes)
-               AND public_key IS NOT NULL""",
+               AND (expires_at <= ? OR used_bytes >= quota_bytes)""",
             (now,)
         ).fetchall()
-        public_keys = [row["public_key"] for row in rows]
+        public_keys = [row["public_key"] for row in rows if row["public_key"]]
+
+        for row in rows:
+            quota_reached = row["used_bytes"] >= row["quota_bytes"]
+            if quota_reached:
+                event_type = "quota_exhausted"
+                title = "Forfait épuisé"
+                message = "Le quota de données de ton forfait NEXUS est atteint."
+                event_key = "quota:{}:{}:{}".format(row["id"], row["plan_id"], row["expires_at"])
+            else:
+                event_type = "plan_expired"
+                title = "Forfait expiré"
+                message = "La durée de ton forfait NEXUS est terminée."
+                event_key = "expiry:{}:{}".format(row["id"], row["expires_at"])
+            add_notification_event(db, row["id"], event_type, title, message, event_key)
 
         cursor = db.execute("""
             UPDATE users
