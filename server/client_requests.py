@@ -6,7 +6,6 @@ Aucun SMS/e-mail n'est envoyé ici. Le jeton client n'est affiché qu'une fois
 import hashlib
 import re
 import secrets
-import sqlite3
 from datetime import datetime, timezone
 
 from .database import get_connection, get_user
@@ -44,11 +43,11 @@ def init_client_requests():
 
 
 def create_client_request(phone_number, email):
-    phone = re.sub(r"[\\s().-]", "", str(phone_number))
+    phone = re.sub(r"[\s().-]", "", str(phone_number))
     address = str(email).strip().lower()
-    if not re.fullmatch(r"\\+?[0-9]{6,20}", phone):
+    if not re.fullmatch(r"\+?[0-9]{6,20}", phone):
         raise ValueError("Numéro de téléphone invalide.")
-    if not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", address):
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", address):
         raise ValueError("Adresse e-mail invalide.")
     now = datetime.now(timezone.utc).isoformat()
     with get_connection() as db:
