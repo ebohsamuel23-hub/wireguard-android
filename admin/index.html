@@ -175,6 +175,12 @@ footer {
   </div>
 
   <div class="panel">
+    <h2>Demandes clients (téléphone et e-mail)</h2>
+    <p class="muted">Aucun SMS ni e-mail automatique. Vérifie la demande puis associe-la au compte client.</p>
+    <div id="clientRequests" class="muted">Chargement...</div>
+  </div>
+
+  <div class="panel">
     <h2>Maintenance</h2>
     <button class="secondary" id="expire">
       Vérifier les forfaits expirés
@@ -253,6 +259,7 @@ async function loadDashboard() {
 
   const users = await request("/admin/users");
   renderUsers(users);
+  await loadClientRequests(users);
 }
 
 function renderUsers(users) {
@@ -354,6 +361,62 @@ async function expirePlans() {
   } catch (error) {
     message(error.message);
   }
+}
+
+
+async function loadClientRequests(users) {
+  const container = $("clientRequests");
+  const requests = await request("/admin/client-requests");
+  container.replaceChildren();
+  if (!requests.length) {
+    container.textContent = "Aucune demande pour le moment.";
+    return;
+  }
+  requests.forEach(entry => {
+    const item = document.createElement("div");
+    item.className = "user";
+    const title = document.createElement("strong");
+    title.textContent = "Demande #" + entry.id + " · " + entry.status;
+    const details = document.createElement("div");
+    details.className = "muted";
+    details.textContent = entry.phone_number + " · " + entry.email +
+      (entry.username ? " · Compte : " + entry.username : "");
+    item.append(title, details);
+    if (entry.status === "pending") {
+      const account = document.createElement("select");
+      account.setAttribute("aria-label", "Compte NEXUS à associer");
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choisir le compte NEXUS";
+      account.append(placeholder);
+      users.forEach(user => {
+        const option = document.createElement("option");
+        option.value = String(user.id);
+        option.textContent = "#" + user.id + " · " + user.username;
+        account.append(option);
+      });
+      const link = document.createElement("button");
+      link.textContent = "Associer au compte";
+      link.addEventListener("click", async () => {
+        if (!account.value) { message("Choisis d'abord un compte."); return; }
+        link.disabled = true;
+        try {
+          const result = await request("/admin/client-requests/" + entry.id + "/link", {
+            method: "POST",
+            body: JSON.stringify({ user_id: Number(account.value) })
+          });
+          message("Compte associé. Jeton client à transmettre une seule fois :\n" +
+            result.client_access_token + "\nCopie-le maintenant et remets-le au client par un canal sûr.");
+          await loadClientRequests(users);
+        } catch (error) {
+          message(error.message);
+          link.disabled = false;
+        }
+      });
+      item.append(account, link);
+    }
+    container.append(item);
+  });
 }
 
 function logout() {
