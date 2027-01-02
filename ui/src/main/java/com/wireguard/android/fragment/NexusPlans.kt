@@ -90,6 +90,10 @@ private fun nexusPlanCode(price: String, info: String): String? {
         normalizedPrice == "250F" && normalizedInfo.contains("500 mo") -> "3j_250"
         normalizedPrice == "350F" && normalizedInfo.contains("1 go") -> "30j_350"
         normalizedPrice == "700F" && normalizedInfo.contains("2 go") -> "30j_700"
+        normalizedPrice == "1050F" && normalizedInfo.contains("3 go") -> "30j_1050"
+        normalizedPrice == "1400F" && normalizedInfo.contains("4 go") -> "30j_1400"
+        normalizedPrice == "2500F" && normalizedInfo.contains("illimité") -> "illimite"
+        normalizedPrice == "250F" && normalizedInfo.contains("3 go") && normalizedInfo.contains("nuit") -> "nuit_250"
         else -> null
     }
 }
