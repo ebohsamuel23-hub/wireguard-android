@@ -122,12 +122,11 @@ class TvMainActivity : AppCompatActivity() {
             }
         }
         super.onCreate(savedInstanceState)
-        val firebaseApp = com.google.firebase.FirebaseApp.initializeApp(this)
-        // Apply the same phone-authentication gate to the Android TV entry point.
-        if (firebaseApp == null ||
-            com.google.firebase.auth.FirebaseAuth.getInstance(firebaseApp).currentUser == null
+        val profile = getSharedPreferences(NexusProfileActivity.PREFS, MODE_PRIVATE)
+        if (profile.getString(NexusProfileActivity.KEY_PHONE, null).isNullOrBlank() ||
+            profile.getString(NexusProfileActivity.KEY_EMAIL, null).isNullOrBlank()
         ) {
-            startActivity(Intent(this, NexusPhoneAuthActivity::class.java))
+            startActivity(Intent(this, NexusProfileActivity::class.java))
             finish()
             return
         }
