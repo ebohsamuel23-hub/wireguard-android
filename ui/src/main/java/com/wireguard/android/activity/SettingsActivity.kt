@@ -90,6 +90,10 @@ class SettingsActivity : AppCompatActivity() {
                     wgQuickOnlyPrefs.forEach { it.parent?.removePreference(it) }
                 }
             }
+            preferenceManager.findPreference<Preference>("nexus_profile")?.setOnPreferenceClickListener {
+                startActivity(Intent(requireContext(), NexusProfileActivity::class.java).putExtra(NexusProfileActivity.EXTRA_EDIT_MODE, true))
+                true
+            }
             preferenceManager.findPreference<Preference>("log_viewer")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), LogViewerActivity::class.java))
                 true
