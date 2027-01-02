@@ -22,6 +22,7 @@ from .database import (
 )
 
 from .auth import require_admin
+from .client_identity import init_client_identity
 from .client_requests import (
     init_client_requests,
     create_client_request,
@@ -51,6 +52,7 @@ async def lifespan(app: FastAPI):
     """Initialisation et arrêt du backend."""
 
     init_db()
+    init_client_identity()
     init_client_requests()
     expire_due_plans()
 
