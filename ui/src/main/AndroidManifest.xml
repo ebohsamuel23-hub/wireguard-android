@@ -60,6 +60,11 @@
             android:label="Profil NEXUS" />
 
         <activity
+            android:name=".activity.NexusNotificationsActivity"
+            android:exported="false"
+            android:label="Notifications" />
+
+        <activity
             android:name=".activity.MainActivity"
             android:exported="true">
             <intent-filter>
