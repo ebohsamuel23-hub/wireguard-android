@@ -55,9 +55,9 @@
             android:theme="@style/NoBackgroundTheme" />
 
         <activity
-            android:name=".activity.NexusPhoneAuthActivity"
+            android:name=".activity.NexusProfileActivity"
             android:exported="false"
-            android:label="Connexion NEXUS" />
+            android:label="Profil NEXUS" />
 
         <activity
             android:name=".activity.MainActivity"
