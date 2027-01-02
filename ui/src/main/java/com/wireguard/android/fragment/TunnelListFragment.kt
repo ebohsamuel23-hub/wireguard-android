@@ -172,9 +172,13 @@ class TunnelListFragment : BaseFragment() {
                         val currentBinding = binding
                         if (currentBinding != null) {
                             if (dx < 0f && currentBinding.nexusMainPage.visibility == View.VISIBLE) {
-                                switchNexusPage(showStatus = true)
+                                switchNexusPage(page = 1)
+                            } else if (dx < 0f && currentBinding.nexusStatusPage.visibility == View.VISIBLE) {
+                                switchNexusPage(page = 2)
+                            } else if (dx > 0f && currentBinding.nexusNotificationsPage.visibility == View.VISIBLE) {
+                                switchNexusPage(page = 1)
                             } else if (dx > 0f && currentBinding.nexusStatusPage.visibility == View.VISIBLE) {
-                                switchNexusPage(showStatus = false)
+                                switchNexusPage(page = 0)
                             }
                         }
                     }
@@ -187,14 +191,20 @@ class TunnelListFragment : BaseFragment() {
         }
     }
 
-    private fun switchNexusPage(showStatus: Boolean) {
+    private fun switchNexusPage(page: Int) {
         val currentBinding = binding ?: return
-        val outgoing = if (showStatus) currentBinding.nexusMainPage else currentBinding.nexusStatusPage
-        val incoming = if (showStatus) currentBinding.nexusStatusPage else currentBinding.nexusMainPage
+        val pages = listOf(
+            currentBinding.nexusMainPage,
+            currentBinding.nexusStatusPage,
+            currentBinding.nexusNotificationsPage
+        )
+        if (page !in pages.indices) return
+        val incoming = pages[page]
         if (incoming.visibility == View.VISIBLE) return
+        val outgoing = pages.firstOrNull { it.visibility == View.VISIBLE } ?: pages[0]
 
         val width = currentBinding.root.width.toFloat().coerceAtLeast(1f)
-        val direction = if (showStatus) 1f else -1f
+        val direction = if (page > pages.indexOf(outgoing)) 1f else -1f
         incoming.animate().cancel()
         outgoing.animate().cancel()
         incoming.visibility = View.VISIBLE
@@ -218,7 +228,83 @@ class TunnelListFragment : BaseFragment() {
             }
             .start()
 
-        if (showStatus) viewLifecycleOwner.lifecycleScope.launch { refreshNexusConnectionStatus() }
+        if (page == 1) viewLifecycleOwner.lifecycleScope.launch { refreshNexusConnectionStatus() }
+        if (page == 2) refreshNexusNotifications()
+    }
+
+    private fun refreshNexusNotifications() {
+        val currentBinding = binding ?: return
+        val context = context ?: return
+        val container = currentBinding.nexusNotificationsList
+        container.removeAllViews()
+        val preferences = context.getSharedPreferences("nexus_notifications", android.content.Context.MODE_PRIVATE)
+        val stored = preferences.getString("items", null)
+        val notifications = try {
+            if (stored.isNullOrBlank()) org.json.JSONArray() else org.json.JSONArray(stored)
+        } catch (_: Exception) {
+            org.json.JSONArray()
+        }
+
+        if (notifications.length() == 0) {
+            val empty = android.widget.TextView(context).apply {
+                setBackgroundResource(R.drawable.nexus_row_bg)
+                setPadding(
+                    (18 * resources.displayMetrics.density).toInt(),
+                    (22 * resources.displayMetrics.density).toInt(),
+                    (18 * resources.displayMetrics.density).toInt(),
+                    (22 * resources.displayMetrics.density).toInt()
+                )
+                setTextColor(Color.rgb(196, 210, 232))
+                textSize = 14f
+                gravity = android.view.Gravity.CENTER
+                text = "Aucune notification pour le moment.\n\nLes notifications d’achat et d’activation apparaîtront ici."
+            }
+            container.addView(empty, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            return
+        }
+
+        for (index in notifications.length() - 1 downTo 0) {
+            val item = notifications.optJSONObject(index) ?: continue
+            val title = item.optString("title", "Notification NEXUS")
+            val message = item.optString("message", "")
+            val time = item.optLong("time", 0L)
+            val card = android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setBackgroundResource(R.drawable.nexus_row_bg)
+                setPadding(
+                    (16 * resources.displayMetrics.density).toInt(),
+                    (14 * resources.displayMetrics.density).toInt(),
+                    (16 * resources.displayMetrics.density).toInt(),
+                    (14 * resources.displayMetrics.density).toInt()
+                )
+            }
+            card.addView(android.widget.TextView(context).apply {
+                text = title
+                setTextColor(Color.WHITE)
+                textSize = 16f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+            card.addView(android.widget.TextView(context).apply {
+                text = message
+                setTextColor(Color.rgb(196, 210, 232))
+                textSize = 14f
+                setPadding(0, (6 * resources.displayMetrics.density).toInt(), 0, 0)
+            })
+            if (time > 0L) {
+                card.addView(android.widget.TextView(context).apply {
+                    text = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(time))
+                    setTextColor(Color.rgb(143, 168, 201))
+                    textSize = 11f
+                    setPadding(0, (8 * resources.displayMetrics.density).toInt(), 0, 0)
+                })
+            }
+            val params = ViewGroup.MarginLayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (10 * resources.displayMetrics.density).toInt() }
+            container.addView(card, params)
+        }
     }
 
     private suspend fun refreshNexusConnectionStatus() {
