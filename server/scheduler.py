@@ -32,7 +32,7 @@ def _poll_pending_mtn_payments():
     """Réconcilier les demandes MTN par statut API authentifié, sans callback non signé."""
     global _last_payment_poll
     now = time.monotonic()
-    if now - _last_payment_poll < PAYMENT_POLL_INTERVAL:
+    if _last_payment_poll and now - _last_payment_poll < PAYMENT_POLL_INTERVAL:
         return {"payment_checks": 0, "payment_activations": 0}
     _last_payment_poll = now
     try:
