@@ -315,7 +315,11 @@ def record_usage(user_id, bytes_delta):
                 SET active = 0
                 WHERE id = ?
             """, (user_id,))
-
+            add_notification_event(
+                db, user_id, "plan_expired", "Forfait expiré",
+                "La durée de ton forfait NEXUS est terminée.",
+                "expiry:{}:{}".format(user_id, row["expires_at"])
+            )
             db.commit()
 
             return {
@@ -341,6 +345,12 @@ def record_usage(user_id, bytes_delta):
             SET used_bytes = ?, active = ?
             WHERE id = ?
         """, (used, active, user_id))
+        if not active:
+            add_notification_event(
+                db, user_id, "quota_exhausted", "Forfait épuisé",
+                "Le quota de données de ton forfait NEXUS est atteint.",
+                "quota:{}:{}:{}".format(user_id, row["expires_at"], row["quota_bytes"])
+            )
 
         db.commit()
 
