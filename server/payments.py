@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime, timezone
 from enum import Enum
 
-from .database import record_payment, get_connection
+from .database import record_payment, get_connection, add_notification_event
 from .quota import PLANS, TZ, fenetre_nuit
 from .providers import mtn_momo
 from .markets import get_market, get_market_plan_price
@@ -239,6 +239,16 @@ def sync_mtn_payment_status(reference: str):
                used_bytes = 0, active = ? WHERE id = ?""",
             (payment["plan_code"], expires.isoformat(), plan.quota,
              1 if user["public_key"] else 0, payment["user_id"]),
+        )
+        add_notification_event(
+            db, payment["user_id"], "payment_confirmed", "Paiement confirmé",
+            "Ton paiement NEXUS a été confirmé.",
+            "payment-confirmed:{}".format(payment["id"])
+        )
+        add_notification_event(
+            db, payment["user_id"], "plan_activated", "Forfait activé",
+            "Ton forfait {} est maintenant pris en compte.".format(payment["plan_code"]),
+            "plan-activated:{}".format(payment["id"])
         )
         db.commit()
     return {
