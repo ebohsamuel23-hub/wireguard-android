@@ -57,12 +57,11 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val firebaseApp = com.google.firebase.FirebaseApp.initializeApp(this)
-        // Fail closed: without Firebase configuration, never expose the VPN interface.
-        if (firebaseApp == null ||
-            com.google.firebase.auth.FirebaseAuth.getInstance(firebaseApp).currentUser == null
+        val profile = getSharedPreferences(NexusProfileActivity.PREFS, MODE_PRIVATE)
+        if (profile.getString(NexusProfileActivity.KEY_PHONE, null).isNullOrBlank() ||
+            profile.getString(NexusProfileActivity.KEY_EMAIL, null).isNullOrBlank()
         ) {
-            startActivity(Intent(this, NexusPhoneAuthActivity::class.java))
+            startActivity(Intent(this, NexusProfileActivity::class.java))
             finish()
             return
         }
