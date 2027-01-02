@@ -127,5 +127,33 @@ class DatabaseQuotaTests(unittest.TestCase):
             database.link_user_public_key(user["id"], public_key, 0, 0)
         self.assertFalse(database.get_user(user["id"])["active"])
 
+
+    def test_quota_exhaustion_creates_one_notification(self):
+        user = database.create_user("notifyquota1", "24h_50")
+        database.link_user_public_key(
+            user["id"], "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL=", 0, 0
+        )
+        with database.get_connection() as db:
+            db.execute("UPDATE users SET quota_bytes = 5 WHERE id = ?", (user["id"],))
+        database.record_usage(user["id"], 5)
+        database.record_usage(user["id"], 1)
+        events = database.get_user_notifications(user["id"])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["event_type"], "quota_exhausted")
+
+    def test_expiry_creates_notification_once(self):
+        user = database.create_user("notifyexpiry1", "24h_50")
+        database.link_user_public_key(
+            user["id"], "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM=", 0, 0
+        )
+        past = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
+        with database.get_connection() as db:
+            db.execute("UPDATE users SET expires_at = ? WHERE id = ?", (past, user["id"]))
+        database.expire_due_plans()
+        database.expire_due_plans()
+        events = database.get_user_notifications(user["id"])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["event_type"], "plan_expired")
+
 if __name__ == "__main__":
     unittest.main()
